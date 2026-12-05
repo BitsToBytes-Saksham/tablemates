@@ -1,0 +1,17 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tablemates: meet first, then match only if you both want to. A synthetic dating demo.">
+  <title>{% block title %}Tablemates{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'core/app.css' %}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><a class="brand" href="{% url 'home' %}">Tablemates<span class="brand-dot" aria-hidden="true">.</span></a><span class="badge">Synthetic demo</span></header>
+  <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+  <footer>Fictional people. Fictional cafés. A real commitment to mutual choice.</footer>
+</body>
+</html>
