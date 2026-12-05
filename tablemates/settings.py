@@ -77,6 +77,9 @@ DATABASES = {"default": (
         "TEST": {"NAME": BASE_DIR / "test_db.sqlite3"},
     }
 )}
+if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
+    # Neon's transaction pool cannot preserve cursors across transactions.
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 CACHES = {"default": {
     "BACKEND": "django.core.cache.backends.db.DatabaseCache",
     "LOCATION": "tablemates_cache",

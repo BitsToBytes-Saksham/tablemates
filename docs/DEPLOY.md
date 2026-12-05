@@ -19,7 +19,7 @@
 
    Vercel supplies `VERCEL=1`; do not override it with the local example's `0`. Separate multiple hosts/origins with commas. Keep production variables out of preview deployments; work on `main` as specified.
 
-5. In a **separate PowerShell window**, use the local virtual environment and load production settings privately into `.env.local` (ignored by Git). Copy from the dashboards, or use an already installed Vercel CLI to pull **production** variables: `vercel env pull .env.local --environment=production`. Include `DEBUG=0`, the production host/origin, secret, database URL and version. Never paste the file contents into chat or commit it. Process variables override the file; start from a clean shell.
+5. In a **separate PowerShell window**, use the local virtual environment and load production settings privately into `.env.local` (ignored by Git). Copy from the dashboards, or use an already installed Vercel CLI to pull **production** variables: `vercel env pull .env.local --environment=production`. Include `DEBUG=0`, the production host/origin, secret, database URL and version. **For migrations, set the local `DATABASE_URL` to Neon's direct (unpooled) connection string**, including `sslmode=require`. If you pulled Vercel's variables, replace the pooled URL in `.env.local` with the direct URL from Neon's connection dialog before running the commands below. Keep Vercel's runtime `DATABASE_URL` pooled; PostgreSQL settings disable server-side cursors for transaction-pool compatibility. Never paste the file contents into chat or commit it. Process variables override the file; start from a clean shell without an existing `DATABASE_URL` override.
 
    ```powershell
    .\.venv\Scripts\python.exe manage.py migrate
