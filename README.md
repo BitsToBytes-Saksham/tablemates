@@ -4,7 +4,7 @@ Tablemates is a dating product for early-career professionals that replaces swip
 
 ## Build status
 
-CP1 local walking skeleton: landing page, database-backed `/healthz`, security headers, maintenance mode, and custom error pages. Login and the product loop are not implemented yet. Public URL and E4 deployment evidence are pending the owner gate. Every person, venue and payment in the planned demo is fictional.
+CP1 walking skeleton is live at **<https://tablemates-zeta.vercel.app/>**: landing page, database-backed `/healthz`, security headers, maintenance mode, and custom error pages. Login and the product loop are not implemented yet. The owner gate remains open for the phone check and remaining usage evidence. Every person, venue and payment in the planned demo is fictional.
 
 The owner approved the decisions in `IMPLEMENTATION.md` §1. Implementation follows its checkpoints; see [decisions](docs/DECISIONS.md) and [journey notes](docs/JOURNEY_NOTES.md).
 
@@ -37,7 +37,7 @@ Copy `.env.example` only for initial setup; keep an existing `.env`. `.env.local
 
 ## Deployment and configuration
 
-Follow [the deployment runbook](docs/DEPLOY.md). Vercel/Neon account creation, the remote repository, deployment, and phone/laptop checks belong to the owner. No remote has been created or configured by the agent.
+Follow [the deployment runbook](docs/DEPLOY.md) for the CLI workflow actually used. With the owner's authorization and browser sign-ins, Codex created the private GitHub repository, connected it to Vercel Hobby, created Neon Free in Singapore, and deployed production. The repository stays private until CP9. Pushes to `main` deploy production; other branches do not trigger deployments. The owner performs the phone check.
 
 `DEBUG` defaults to off. Set a random `SECRET_KEY`, explicit `ALLOWED_HOSTS`, and HTTPS `CSRF_TRUSTED_ORIGINS` in production. Without `DATABASE_URL`, local development and the PythonAnywhere fallback use SQLite; on Vercel a missing database URL fails startup. `/healthz` performs `SELECT 1`, returns `ok`, `db`, and `version`, and uses HTTP 503 when the database is unavailable. It does not prove migrations have run.
 
@@ -56,8 +56,8 @@ Their transitive dependencies are installed by pip. No UI kit, external fonts, C
 
 ## AI use and limitations
 
-OpenAI Codex generated the CP1 code from the owner's approved plan and ran local checks. Owner review and deployed acceptance are pending. The supplied planning documents are preserved as received; the owner's final disclosure and submission answers remain theirs to write.
+OpenAI Codex generated the CP1 code from the owner's approved plan, ran local checks, and performed the authorized deployment and live checks. Owner review and phone acceptance are pending. The foundation source documents were removed before the first push at the owner's request; the remaining planning documents are preserved. The owner's final disclosure and submission answers remain theirs to write.
 
-This checkpoint is a foundation, not the completed demo. The local suite uses SQLite; live Postgres connectivity, hosting limits, device checks and cold-start timings require deployment evidence. Final business, safety, code-tour and evaluator documentation is scheduled in the plan.
+This checkpoint is a foundation, not the completed demo. The local suite uses SQLite; production migrations and Postgres connectivity have passed. See [the acceptance log](docs/ACCEPTANCE_LOG.md) for measured timings and the limits of free-tier usage reporting. The phone check, Neon dashboard figures, and later CP7 cold-start/wipe evidence remain separate requirements. Final business, safety, code-tour and evaluator documentation is scheduled in the plan.
 
 Author: Saksham.

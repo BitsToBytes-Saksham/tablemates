@@ -1,23 +1,62 @@
 # Acceptance log
 
-## CP1 / E4 part 1 — pending owner deployment
+## CP1 / E4 part 1 — deployed; owner gate open
 
-Date: 6 December 2026. No deployed pass is claimed.
+Date: 6 December 2026 (IST). Production: <https://tablemates-zeta.vercel.app/>. The phone check and missing dashboard evidence remain pending; CP1 is not closed.
 
 | Check | Result / evidence |
 |---|---|
-| Local Django test suite | PASS — 15 tests, 0.532 s; Python 3.11.9, Django 5.2.20, file-backed SQLite; 6 Dec 01:10 IST |
+| Local Django test suite | PASS — 15 tests, 0.519 s on the template-packaging correction; Python 3.11.9, Django 5.2.20, file-backed SQLite; 6 Dec 09:19 IST |
 | Local production-settings `check --deploy` | Completed with exactly W005/W021; both explained in DECISIONS.md; no silenced checks. This uses local SQLite, not production Neon. |
 | Migrations, database cache, static collection | PASS — contenttypes/session migrations applied, database cache created, 1 CSS file collected and compressed |
 | Local HTTP smoke check | PASS — `/`, `/healthz`, `/static/core/app.css` all HTTP 200 at 01:11 IST; health returned `{"ok": true, "db": true, "version": "CP1-local"}` |
-| Public HTTPS URL and deployment time (IST) | Not run — owner creates accounts/remote and deploys |
-| `/` and `/healthz` on laptop | Not run — record device, browser, time and result |
+| Public HTTPS URL and deployment time (IST) | PASS — canonical URL above; corrected production deployment READY, verified 6 Dec 09:20 IST |
+| `/` and `/healthz` on desktop | PASS — Windows, ChatGPT in-app browser, 6 Dec about 09:21 IST; styled page and synthetic notice present, screenshot inspected at 1265 × 712; health JSON correct |
 | `/` and `/healthz` on phone | Not run — record device, browser, time and result |
-| Deployed health has `db: true` | Not run — no production database supplied |
-| First-load time | Not measured |
-| Vercel invocations / active CPU before and after 10 page loads | Not measured |
-| Neon compute before and after 10 page loads | Not measured |
-| Current free plan limits and owner assessment of Hobby terms | Pending owner review |
-| Hosting choice | Vercel/Neon approved in §1; live feasibility remains unverified |
+| Deployed health has `db: true` | PASS — HTTP 200, `{"ok": true, "db": true, "version": "CP1"}`; production migrations and cache creation also succeeded |
+| HTTP redirect and CSS | PASS — HTTP 308 to the HTTPS canonical URL; CSS HTTP 200, 2045 bytes |
+| Security headers | PASS — CSP, DENY framing, nosniff, same-origin referrer policy and HSTS max-age=3600 present on production HTML |
+| First successful curl load / immediate warm repeat | 0.745971 s / 0.510795 s; both were classified `hot` by Vercel. A successful cold curl sample is not yet claimed. |
+| Vercel invocations / active CPU before and after 10 page loads | Exact account-wide snapshots below; delayed billing totals cannot isolate this project's ten requests |
+| Neon compute before and after 10 page loads | Not available through the Free-plan API; owner dashboard check pending, no estimate |
+| Free plans and terms | Verified Vercel Hobby and Neon Free; Vercel reported 1,000,000 invocations and 4 active CPU hours included per rolling 30 days. Owner confirmed Hobby's terms fit this assignment. |
+| Hosting choice | Vercel function `sin1`, Neon `aws-ap-southeast-1`; no fallback or paid feature used |
 
-CP1 remains open. The owner must supply the deployment observations and reply **continue** before CP2. The later E4 overnight cold-start, wipe drill and three-guide-run usage checks belong to CP7.
+CP1 remains open. The owner must supply the phone and missing dashboard observations and reply **continue** before CP2. The later E4 overnight cold-start, wipe drill and three-guide-run usage checks belong to CP7. No production reset has been performed.
+
+### Ten-load usage observation
+
+Ten unauthenticated HTML GETs to `/`, 2026-12-06 09:20:49.108–09:20:53.536 IST; all returned 200. Total curl times in seconds: 0.642231, 0.670201, 0.482383, 0.577370, 0.258760, 0.243204, 0.324362, 0.265701, 0.287536, 0.287375.
+
+| Vercel Hobby metric (whole team, rolling 30 days) | Before report | Immediately after report |
+|---|---:|---:|
+| Function Invocations | 345 | 346 |
+| Active CPU (hours) | 0.007961111111111112 | 0.008072222222222222 |
+
+These are the exact reported totals, not a claim that ten loads produced one invocation. Usage is delayed and includes other team activity. Neon values are unavailable: its consumption API requires Launch or above. Owner should record dashboard compute before and after a fresh ten-load run; no prior dashboard baseline was collected.
+
+### Timing classification
+
+The first successful canonical-domain curl request and its immediate repeat were both `hot` in Vercel invocation metadata. Vercel had already made automatic requests to the generated deployment hostname, producing cold-start durations of 775 and 777 ms; those requests were HTTP 400 because that hostname is not in ALLOWED_HOSTS. Those platform probes are **not** a successful cold curl measurement. Canonical-domain loads are 200; the configured host remains restricted to the real production domain.
+
+## CP1 setup and error record (chronological)
+
+- Owner authorized agent-managed setup on free plans, private GitHub visibility until CP9, production-only deployment, and confirmed Vercel Hobby terms for this assignment.
+- Created private `BitsToBytes-Saksham/tablemates`; pushed `main`. Added `.vercelignore` matching `.gitignore`; 15 tests passed before commit `1770278`.
+- Updated Node from 20.17.0 to 20.20.2 with owner approval; installed Vercel CLI 68.6.0 and Neon CLI 9.15.0. npm returned success with an EPERM cleanup warning for a Vercel dependency directory; both CLI version commands succeeded.
+- Vercel browser login started; awaiting owner sign-in.
+- Neon browser login blocked by automatic approval review: its standard CLI OAuth request includes account/project/organization create, update and delete permissions. Review requires narrower consent or explicit owner approval of those scopes. No Neon project or database has been created; no consent has been approved by the agent. This is an authorization blocker, not a Vercel deployment failure.
+- Subsequent owner browser sign-in completed for both CLIs. Verified Vercel scope is Hobby and Neon organization is Free; created `tablemates` on both services, with Neon in `aws-ap-southeast-1` (PostgreSQL 17).
+- Vercel setup error: setting the production branch before connecting Git returned `git_not_connected`: "Can't set the Production Branch. The project has no connected Git repository." Obvious fix: connect the GitHub repository, then retry the production-branch setting once. No deployment has been attempted.
+- Fix succeeded: `vercel git connect` connected the private repository; the one retry selected Django and confirmed production branch `main`. Removed the credential file generated automatically by `vercel link`; no contents were displayed.
+- Usage-discovery error: `neon api /consumption/projects --describe` returned `No route matches "/consumption/projects"`. Next fix is to use the CLI's published route list rather than that path. This was a documentation lookup, not a database or deployment operation.
+- Usage lookup corrected using `/consumption_history/v2/projects`; its supported query parameters are now known.
+- Production variables set via stdin, with SECRET_KEY and DATABASE_URL stored as Vercel Secrets. Direct Neon connection held only in process memory for `migrate`, `createcachetable`, and `check --deploy`; all succeeded, with only the documented W005/W021 warnings. Process values were cleared afterwards.
+- Upload preflight found an empty `staticfiles` directory entry despite `staticfiles/` excluding its contents. Changed the pattern to `staticfiles` in both ignore files and will repeat the dry run before any upload.
+- Corrected upload preflight passed (42 files); first production deployment reached READY and was assigned `https://tablemates-zeta.vercel.app` on the Hobby basic build machine.
+- Usage access: Vercel rejected `--group-by project` with "Can't use --group-by with a Hobby team. Hobby usage shows totals against the included amounts." Will retry once without grouping. Neon consumption API returned "This endpoint is not available. It is included with Launch plans and above." No upgrade attempted; Neon before/after usage requires the owner's dashboard observations.
+- First live check at 2026-12-06 01:38 IST: `/` returned HTTP 500 (first request 1.196759 s; immediate repeat 0.511538 s). These are failed-request timings, not passing cold/warm acceptance. `/healthz` returned HTTP 200 with `ok=true`, `db=true`, `version=CP1`; HTTP redirected with 308 to HTTPS; CSS returned 200 (2045 bytes). Response routing header showed `bom1::sin1`. Runtime error inspection and one targeted fix are pending.
+- Vercel usage retry without grouping succeeded. Its Hobby report exposes account-wide rolling-30-day totals, not project-specific figures. Before the initial HTTP checks: Function Invocations 2; Active CPU 0.00034722222222222224 hours. The ten successful page-load comparison has not started yet.
+- Log inspection was initially blocked by an automatic-review usage limit; no command executed. On resumption, a two-hour runtime-log query returned "The hobby plan does not retain runtime logs for the requested time range." The one retry used the supported default 30-minute window after reproducing the 500 and succeeded with zero records. No runtime exception text was available.
+- Packaging diagnosis: the official Vercel Python builder excludes `**/public/**`, matching the landing template directory, while supporting explicit `includeFiles` overrides. Added `core/templates/**` to the WSGI function configuration for the single targeted landing-page fix. No DEBUG change or production data reset was used.
+- The single targeted fix succeeded: deployment `dpl_Dvjdo7XW4fTtG2nRAC8NfLySWvqC` reached READY and `/` returned 200 with the expected content. Health, redirect, CSS and security-header checks passed. Runtime invocation metadata confirmed Python 3.12 in `sin1`.

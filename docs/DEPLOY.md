@@ -1,83 +1,137 @@
 # Deployment runbook
 
-## A. Vercel with Neon (owner)
+## A. Actual CP1 deployment
 
-1. Create the public GitHub repository and Vercel Hobby account yourself. Review whether to publish `docs/foundation/`, which includes assignment text. The code does not require those documents. Add your remote and push `main`. No remote or account has been created by Codex.
-2. Import the repository into Vercel, with the repository root as the project root. It detects `manage.py` and `tablemates.wsgi.application`; `STATIC_ROOT` triggers automatic `collectstatic`. No custom build command is needed. See [official Django integration](https://vercel.com/docs/frameworks/full-stack/django).
-3. Add Neon from the project's Storage/Marketplace integration on the free plan. Connect it to production and use its **pooled Postgres connection string** as `DATABASE_URL`. Confirm the current free limits and terms in the dashboards; do not upgrade to a paid plan.
-4. Set production environment variables before deploying:
+Production: <https://tablemates-zeta.vercel.app/>. Repository: <https://github.com/BitsToBytes-Saksham/tablemates> (private until CP9).
 
-   | Variable | Value |
-   |---|---|
-   | `SECRET_KEY` | Random string of at least 50 characters; keep private |
-   | `DEBUG` | `0` |
-   | `ALLOWED_HOSTS` | Your exact `<project>.vercel.app` hostname, no scheme |
-   | `CSRF_TRUSTED_ORIGINS` | `https://<project>.vercel.app` |
-   | `DATABASE_URL` | Neon's pooled Postgres URL including `sslmode=require` |
-   | `MAINTENANCE_MODE` | `0` |
-   | `VERSION` | `CP1` |
+The owner authorized setup using their accounts, free plans only, production environments only, and no production flush/reset. They confirmed Vercel Hobby's personal/non-commercial terms fit this unpaid assignment. No paid feature was enabled.
 
-   Vercel supplies `VERCEL=1`; do not override it with the local example's `0`. Separate multiple hosts/origins with commas. Keep production variables out of preview deployments; work on `main` as specified.
+### 1. Tools and accounts
 
-5. In a **separate PowerShell window**, use the local virtual environment and load production settings privately into `.env.local` (ignored by Git). Copy from the dashboards, or use an already installed Vercel CLI to pull **production** variables: `vercel env pull .env.local --environment=production`. Include `DEBUG=0`, the production host/origin, secret, database URL and version. **For migrations, set the local `DATABASE_URL` to Neon's direct (unpooled) connection string**, including `sslmode=require`. If you pulled Vercel's variables, replace the pooled URL in `.env.local` with the direct URL from Neon's connection dialog before running the commands below. Keep Vercel's runtime `DATABASE_URL` pooled; PostgreSQL settings disable server-side cursors for transaction-pool compatibility. Never paste the file contents into chat or commit it. Process variables override the file; start from a clean shell without an existing `DATABASE_URL` override.
+Verified GitHub CLI 2.86.0 and its existing login. Updated Node 20.17.0 to 20.20.2 with the owner's Windows approval, then installed Vercel CLI 68.6.0 and Neon CLI 9.15.0:
 
-   ```powershell
-   .\.venv\Scripts\python.exe manage.py migrate
-   .\.venv\Scripts\python.exe manage.py createcachetable
-   .\.venv\Scripts\python.exe manage.py check --deploy
-   ```
+~~~powershell
+winget upgrade --id OpenJS.NodeJS.20 --exact --accept-source-agreements --accept-package-agreements --disable-interactivity --silent
+npm install --global vercel neonctl
+vercel login
+neonctl auth
+~~~
 
-   The only expected warnings are `security.W005` and `security.W021`, explained in [DECISIONS.md](DECISIONS.md). Stop on any other warning or error. Do not run the test suite against production. Remove the local `.env.local` after migrations to return to your SQLite development settings (keep secrets in the hosting dashboard).
+The owner completed browser sign-ins. On this machine, CLI shims also live under $env:APPDATA\npm. Vercel's team listing confirmed Hobby scope bitstobytes-sakshams-projects; Neon's organization listing confirmed Free organization org-royal-wave-47816373.
 
-6. Deploy/redeploy on Vercel. Open `/` and `/healthz` over HTTPS; health must show `"ok": true`, `"db": true`, `"version": "CP1"`. An HTTP request must redirect to HTTPS. Check the CSS loads. A database health response proves connectivity, not migration completeness.
-7. Open both routes on a laptop and a phone, ideally on separate networks/fresh browsers. Record the URL, IST time, devices/browsers, first-load timing, and usage **before and after 10 page loads** (Vercel invocations/active CPU and Neon compute) in [ACCEPTANCE_LOG.md](ACCEPTANCE_LOG.md). Do not invent measurements. Check that Hobby's personal/non-commercial terms fit this unpaid assignment with only simulated payments.
-8. Share the URL and observed results and reply **continue** at the CP1 owner gate. The agent can then verify the URL, complete the checkpoint record and commit, and move to CP2 if all done-when criteria pass.
+### 2. Private repository and Vercel project
 
-Later schema changes: run additive migrations against production before pushing code that needs them. Environment changes, including maintenance mode, require redeployment. CP7 adds the separate-test-database run, overnight cold start, wipe drill and usage after three guide runs. Never flush a live database as part of CP1.
+After local tests, created the private repository and pushed main:
 
-If Django detection, database connectivity or requests fail, record the actual failure, then follow the approved fallback below. Do not claim E4 passed or switch hosts merely because deployment has not happened yet.
+~~~powershell
+gh repo create tablemates --private --source . --remote origin --push
+vercel project create tablemates --scope bitstobytes-sakshams-projects
+vercel link --yes --project tablemates --scope bitstobytes-sakshams-projects
+vercel git connect https://github.com/BitsToBytes-Saksham/tablemates.git --yes --project tablemates --scope bitstobytes-sakshams-projects
+vercel project update tablemates --framework django --git-branch main --scope bitstobytes-sakshams-projects
+~~~
 
-## B. PythonAnywhere fallback (only if E4 fails on Vercel)
+Setting the production branch before connecting Git failed once with git_not_connected; connecting first fixed it. No additional GitHub app approval was needed. The link command automatically created a local credential file; it was removed without displaying its contents. Do not pull production environment values into local files.
 
-The owner creates a free PythonAnywhere account and checks its current Python versions and expiry. In the host's Bash console (these commands run on Linux, not the Windows workstation):
+The foundation source directory was removed from all history before the first push. The other foundation files are retained. Keep the repository private until CP9.
 
-```bash
-git clone https://github.com/<you>/tablemates.git
-cd tablemates
-python3.12 -m venv ~/.venvs/tablemates
-source ~/.venvs/tablemates/bin/activate
-pip install -r requirements.txt
-```
+vercel.json selects Singapore (sin1) and automatic Git deployments from main only. It explicitly includes core/templates/** for tablemates/wsgi.py: Vercel's Python builder otherwise excludes **/public/**, including the landing template. The first deploy's landing 500 was fixed with that single targeted change. See [DECISIONS.md](DECISIONS.md).
 
-Create `.env` privately with `SECRET_KEY`, `DEBUG=0`, `ALLOWED_HOSTS=<username>.pythonanywhere.com`, `CSRF_TRUSTED_ORIGINS=https://<username>.pythonanywhere.com`, `MAINTENANCE_MODE=0`, `VERSION=CP1`. Omit `DATABASE_URL` and `VERCEL` to use persistent SQLite. Run:
+The project root, manage.py and WSGI_APPLICATION allow automatic Django detection. STATIC_ROOT enables automatic collectstatic. No custom build command is needed. The observed build used Python 3.12 and Django 5.2.20. The build location is separate from the verified Singapore function runtime.
 
-```bash
-python manage.py migrate
-python manage.py createcachetable
-python manage.py collectstatic --noinput
-python manage.py check --deploy
-```
+### 3. Free Neon project
 
-In the Web tab, create a manually configured web app with the same Python version and virtual environment. Set the WSGI configuration (replace `<you>`):
+Created the project on the verified Free organization, capturing output and displaying only non-secret identifiers:
 
-```python
-import sys
-sys.path.insert(0, "/home/<you>/tablemates")
-from tablemates.wsgi import application
-```
+~~~powershell
+neonctl projects create --name tablemates --org-id org-royal-wave-47816373 --region-id aws-ap-southeast-1 --pg-version 17 --no-secrets --output json
+~~~
 
-Enable Force HTTPS if offered, reload, and perform the same phone/laptop, health, and timing checks. Record the actual expiry/renewal date in the acceptance log; owner renewal reminders are still to be arranged. Updates use `git pull`, migrations, `collectstatic`, then reload.
+Project ID: icy-mouse-89852277. Region: AWS Singapore. PostgreSQL: 17.
 
-## Local production-settings check
+Retrieved both connection strings into process variables by capturing the output of neonctl connection-string --project-id icy-mouse-89852277, and the same command with --pooled. Never display that output or write it to a file.
 
-This uses local SQLite; it does not contact or validate Neon. Start a PowerShell window without `.env.local`, then:
+### 4. Production environment variables
 
-```powershell
-$env:DEBUG = '0'
-$env:ALLOWED_HOSTS = 'example.invalid'
-$env:CSRF_TRUSTED_ORIGINS = 'https://example.invalid'
-$env:DATABASE_URL = ''
+Generated SECRET_KEY locally from 64 cryptographically random bytes encoded as Base64. For each variable, piped its in-memory value to vercel env add with --environment production, --yes, the project and scope. SECRET_KEY and DATABASE_URL use --type secret; the rest use --type config. Command output was captured; only names and success statuses were displayed.
+
+| Variable | Production value |
+|---|---|
+| SECRET_KEY | Generated secret; value intentionally omitted |
+| DATABASE_URL | Neon's pooled connection; value intentionally omitted |
+| DEBUG | 0 |
+| ALLOWED_HOSTS | tablemates-zeta.vercel.app |
+| CSRF_TRUSTED_ORIGINS | https://tablemates-zeta.vercel.app |
+| MAINTENANCE_MODE | 0 |
+| VERSION | CP1 |
+
+The hostname was read from the project's domains API, not guessed. Vercel supplies VERCEL=1. No preview/development variables were configured. Per-deployment hostnames are intentionally not allowed Django hosts; use the canonical production domain.
+
+Never put secret values in --value arguments, literal commands, files, chat, or logs.
+
+### 5. Migrations through the direct connection
+
+Use Neon's **direct (unpooled) connection string**, with SSL required, held only in the process environment. During setup, the same process held the generated signing key and production configuration, assigned the direct URL to DATABASE_URL, and ran:
+
+~~~powershell
+.\.venv\Scripts\python.exe manage.py migrate --noinput
+.\.venv\Scripts\python.exe manage.py createcachetable
 .\.venv\Scripts\python.exe manage.py check --deploy
-```
+~~~
 
-The locally generated secret stays in ignored `.env`. Close that window afterwards so production-mode settings do not interfere with `runserver`.
+All three succeeded. Only security.W005 and security.W021 remained, explained in [DECISIONS.md](DECISIONS.md). A finally block restored/cleared process environment values and removed the in-memory key/connection variables.
+
+Do not store production connections in .env or .env.local. Never run tests against production. Runtime continues to use the pooled URL with DISABLE_SERVER_SIDE_CURSORS=True and CONN_MAX_AGE=0. No production data was flushed or reset. Later additive migrations use this direct-connection procedure before pushing code that needs them.
+
+### 6. Upload checks and production deployment
+
+.vercelignore mirrors .gitignore. Before every CLI deployment:
+
+~~~powershell
+vercel deploy --prod --dry --json --scope bitstobytes-sakshams-projects
+~~~
+
+Inspect its files array: no .venv, .env, .env.local, .vercel, SQLite files, __pycache__, or staticfiles entries may be uploaded. The staticfiles pattern has no trailing slash because the CLI otherwise retained an empty directory stub. .env.example is deliberately allowed and contains placeholders.
+
+After the dry run and local tests:
+
+~~~powershell
+vercel deploy --prod --yes --scope bitstobytes-sakshams-projects
+~~~
+
+The deployment used the Hobby basic build machine. No paid build option was requested. Subsequent pushes to main trigger production deployment automatically.
+
+### 7. Verification and usage
+
+Use ordinary unauthenticated HTTP requests to the canonical domain so a protection bypass cannot conceal access problems:
+
+~~~powershell
+curl.exe --fail --silent --show-error --output NUL --write-out 'status=%{http_code} total=%{time_total}s ttfb=%{time_starttransfer}s\n' https://tablemates-zeta.vercel.app/
+curl.exe --fail --silent --show-error https://tablemates-zeta.vercel.app/healthz
+curl.exe --silent --show-error --output NUL --write-out 'status=%{http_code} redirect=%{redirect_url}\n' http://tablemates-zeta.vercel.app/
+curl.exe --fail --silent --show-error --output NUL --write-out 'css=%{http_code}\n' https://tablemates-zeta.vercel.app/static/core/app.css
+~~~
+
+Expected: HTML 200; health ok=true, db=true, version=CP1; HTTP 308 to HTTPS; CSS 200. Health proves connectivity; completed migrations are recorded separately.
+
+A new deployment may already be warm because Vercel requests it automatically. Check functionStartType in recent invocation metadata before calling a curl sample cold.
+
+Vercel billing usage --json --scope bitstobytes-sakshams-projects returns Hobby **team-wide rolling-30-day totals**. Project grouping was rejected; one retry without grouping succeeded. Record exact snapshots before/after ten HTML GETs. Reporting is delayed and account-wide, so do not attribute the difference exclusively to those requests.
+
+Neon's /consumption_history/v2/projects API returned: "This endpoint is not available. It is included with Launch plans and above." Do not upgrade. The owner must collect Neon dashboard figures around a fresh ten-load run if no before snapshot exists. Never estimate.
+
+Recent runtime diagnostics use vercel logs --environment production --json, scoped to the project. Invocation metadata uses vercel logs function-invocations. The default 30-minute window works on Hobby; a two-hour query was rejected. Capture and redact potentially sensitive output before displaying it. No DEBUG change is needed.
+
+### 8. Owner gate and failure rule
+
+Exact observations and failures are in [ACCEPTANCE_LOG.md](ACCEPTANCE_LOG.md). The owner checks / and /healthz on a phone, supplies remaining dashboard evidence, and replies **continue**. The deployed commit does not by itself close CP1. CP2 waits.
+
+Record an operation's actual failure, try its obvious fix once, then stop if unresolved. A fallback requires recorded Vercel failure. Do not change providers because an approval or free-tier metric is unavailable.
+
+## B. PythonAnywhere fallback (not used)
+
+The Vercel template correction succeeded, so no PythonAnywhere account or app was created. If an unresolved Vercel failure requires fallback, record it first and keep to the free plan.
+
+On the host's Linux Bash console, clone the repository using authorized private-repository access, create a Python 3.12 virtual environment, and install requirements.txt. Configure the secret and DEBUG=0 directly in the hosting environment, with the exact HTTPS host/origin, MAINTENANCE_MODE=0 and VERSION=CP1. Omit DATABASE_URL and VERCEL for persistent SQLite.
+
+Run migrate, createcachetable, collectstatic --noinput, and check --deploy. Configure the same virtualenv and tablemates.wsgi.application in the Web tab, enable HTTPS, and reload. Repeat the acceptance checks and record the actual expiry/renewal date. Never reset production as a deployment step.
