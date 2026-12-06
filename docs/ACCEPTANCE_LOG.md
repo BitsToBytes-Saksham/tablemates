@@ -16,7 +16,8 @@ Date: 6 December 2026 (IST). Production: <https://tablemates-zeta.vercel.app/>. 
 | Deployed health has `db: true` | PASS — HTTP 200, `{"ok": true, "db": true, "version": "CP1"}`; production migrations and cache creation also succeeded |
 | HTTP redirect and CSS | PASS — HTTP 308 to the HTTPS canonical URL; CSS HTTP 200, 2045 bytes |
 | Security headers | PASS — CSP, DENY framing, nosniff, same-origin referrer policy and HSTS max-age=3600 present on production HTML |
-| First successful curl load / immediate warm repeat | 0.745971 s / 0.510795 s; both were classified `hot` by Vercel. A successful cold curl sample is not yet claimed. |
+| First successful page curl / immediate warm repeat | 0.745971 s / 0.510795 s; both were classified `hot` by Vercel. |
+| Database cold-resume / immediate warm health curl | 2.066121 s / 0.943488 s, both HTTP 200 with correct CP1 health JSON; Neon control API reported compute `idle` before the first request. Function-start classification is recorded separately below. |
 | Vercel invocations / active CPU before and after 10 page loads | Exact account-wide snapshots below; delayed billing totals cannot isolate this project's ten requests |
 | Neon compute before and after 10 page loads | Not available through the Free-plan API; owner dashboard check pending, no estimate |
 | Free plans and terms | Verified Vercel Hobby and Neon Free; Vercel reported 1,000,000 invocations and 4 active CPU hours included per rolling 30 days. Owner confirmed Hobby's terms fit this assignment. |
@@ -39,6 +40,12 @@ These are the exact reported totals, not a claim that ten loads produced one inv
 
 The first successful canonical-domain curl request and its immediate repeat were both `hot` in Vercel invocation metadata. Vercel had already made automatic requests to the generated deployment hostname, producing cold-start durations of 775 and 777 ms; those requests were HTTP 400 because that hostname is not in ALLOWED_HOSTS. Those platform probes are **not** a successful cold curl measurement. Canonical-domain loads are 200; the configured host remains restricted to the real production domain.
 
+After the Git-triggered deployment, app requests were paused starting at 09:30:56 IST. At 09:37:57 IST, Neon's control API reported the read-write compute `idle` (no pending state), without opening a database connection. This provided a database-cold condition earlier than the initially proposed 30-minute wait. The health check started at 09:38:44 IST: total 2.066121 s, TTFB 2.065001 s, HTTP 200. Its immediate warm repeat: total 0.943488 s, TTFB 0.942371 s, HTTP 200. Both payloads had `ok=true`, `db=true`, `version=CP1`. The Git-deployed landing page then returned 200 in 0.622313 s with the expected content.
+
+This is a measured database cold-resume check, not the CP7 overnight test or the CP10 30-minute-idle protocol. No suspension, restart or reset was forced. The first immediate invocation-log read had not yet ingested these requests; it showed only Vercel's earlier automatic probes.
+
+After ingestion, Vercel classified both health requests and the landing request as `hot` in `sin1`. Their function durations were 1106 ms (database resume), 40 ms (warm health), and 14 ms (landing). No successful function-cold curl sample is claimed; the verified cold condition was the database compute. The overnight combined function/database check remains for CP7.
+
 ## CP1 setup and error record (chronological)
 
 - Owner authorized agent-managed setup on free plans, private GitHub visibility until CP9, production-only deployment, and confirmed Vercel Hobby terms for this assignment.
@@ -60,3 +67,5 @@ The first successful canonical-domain curl request and its immediate repeat were
 - Log inspection was initially blocked by an automatic-review usage limit; no command executed. On resumption, a two-hour runtime-log query returned "The hobby plan does not retain runtime logs for the requested time range." The one retry used the supported default 30-minute window after reproducing the 500 and succeeded with zero records. No runtime exception text was available.
 - Packaging diagnosis: the official Vercel Python builder excludes `**/public/**`, matching the landing template directory, while supporting explicit `includeFiles` overrides. Added `core/templates/**` to the WSGI function configuration for the single targeted landing-page fix. No DEBUG change or production data reset was used.
 - The single targeted fix succeeded: deployment `dpl_Dvjdo7XW4fTtG2nRAC8NfLySWvqC` reached READY and `/` returned 200 with the expected content. Health, redirect, CSS and security-header checks passed. Runtime invocation metadata confirmed Python 3.12 in `sin1`.
+- Git-deployment verification initially hit a Windows CLI-wrapper error: query-string ampersands were interpreted as command separators (`'target' is not recognized`, `'limit' is not recognized`). The one retry uses the API path without query-string separators and filters the returned deployment list in memory. No app or database change was involved.
+- Git verification retry succeeded. Commit `bd7c318179c03347144af99292c3da9df41412aa` on `main` automatically created production deployment `dpl_8Ubh8MonSd3c5ToCe7oKMA6xEe1V` with source `git`, state READY, and the canonical alias. Project metadata confirmed all seven environment variables target production only; signing key and database URL are sensitive values. No values were displayed.

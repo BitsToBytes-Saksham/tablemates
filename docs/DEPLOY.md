@@ -116,6 +116,8 @@ Expected: HTML 200; health ok=true, db=true, version=CP1; HTTP 308 to HTTPS; CSS
 
 A new deployment may already be warm because Vercel requests it automatically. Check functionStartType in recent invocation metadata before calling a curl sample cold.
 
+For the CP1 database-cold check, read the compute state through `neonctl api /projects/icy-mouse-89852277/endpoints --output json`, capturing the response and displaying only state/region fields. This control-plane read does not open a database connection. Neon reported `idle`; the subsequent health curl took 2.066121 s, followed by a warm repeat of 0.943488 s. Vercel classified both function invocations as hot, so this is specifically a database cold-resume measurement. The overnight combined cold-start test remains for CP7.
+
 Vercel billing usage --json --scope bitstobytes-sakshams-projects returns Hobby **team-wide rolling-30-day totals**. Project grouping was rejected; one retry without grouping succeeded. Record exact snapshots before/after ten HTML GETs. Reporting is delayed and account-wide, so do not attribute the difference exclusively to those requests.
 
 Neon's /consumption_history/v2/projects API returned: "This endpoint is not available. It is included with Launch plans and above." Do not upgrade. The owner must collect Neon dashboard figures around a fresh ten-load run if no before snapshot exists. Never estimate.
