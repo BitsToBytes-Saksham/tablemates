@@ -11,13 +11,36 @@
   <p class="eyebrow">{{ card.event.area }} · {{ card.event.language }}</p>
   <h2>{{ card.event.title }}</h2>
   <p>{{ card.event.starts_at|date:'D, j M Y, H:i' }}–{{ card.event.ends_at|date:'H:i' }} IST · Up to {{ card.event.capacity }} people</p>
-  {% if card.seat_request.status == 'requested' %}<p><strong>Request recorded.</strong> A seat is not guaranteed.</p>{% elif card.seat_request.status == 'withdrawn' %}<p>Request withdrawn.</p>{% else %}<p>You haven't requested this table.</p>{% endif %}
-  {% if card.can_request %}
+  {% if card.event.status == 'cancelled' %}
+    <p><strong>This table was cancelled by the platform.</strong> Confirmed credits and payments were restored.</p>
+  {% elif card.booking %}
+    {% if card.booking.state == 'held' %}
+      <p><strong>Your seat is on hold.</strong> Offer expires {{ card.booking.hold_expires_at|date:'D, j M, H:i' }} IST.</p>
+      <div class="actions">
+        {% if member.free_credits %}<form method="post" action="{% url 'confirm-credit' card.booking.pk %}">{% csrf_token %}<button type="submit">Confirm with free credit</button></form>{% endif %}
+        <a class="button secondary" href="{% url 'checkout' card.booking.pk %}">Simulated checkout</a>
+        <form method="post" action="{% url 'cancel-booking' card.booking.pk %}">{% csrf_token %}<button class="secondary" type="submit">Release seat offer</button></form>
+      </div>
+    {% elif card.booking.state == 'confirmed' %}
+      <p><strong>Seat confirmed.</strong> {% if card.booking.pay_mode == 'free_credit' %}Paid with one free credit.{% elif card.booking.pay_mode == 'paid' %}Payment was simulated.{% else %}Confirmed by the demo script.{% endif %}</p>
+      <p>Free cancellation until {{ card.event.reveal_at|date:'D, j M, H:i' }} IST.</p>
+      <form method="post" action="{% url 'cancel-booking' card.booking.pk %}">{% csrf_token %}{% if card.free_cancellation %}<p>Cancelling now restores your credit or simulated payment.</p><button class="secondary" type="submit">Cancel and restore</button>{% else %}<p>The free cancellation cutoff has passed. Cancelling now restores nothing.</p><button class="secondary" type="submit">Cancel without a restore</button>{% endif %}</form>
+    {% else %}<p><strong>{{ card.booking.state_label }}.</strong></p>{% endif %}
+  {% elif card.seat_request.status == 'waitlisted' %}<p><strong>Waitlisted{% if card.seat_request.queue_position %} · #{{ card.seat_request.queue_position }}{% endif %}</strong></p><p>{{ card.reason }}</p>
+  {% elif card.seat_request.status == 'requested' %}<p><strong>Request recorded.</strong> A seat is not guaranteed.</p>{% elif card.seat_request.status == 'withdrawn' %}<p>Request withdrawn.</p>{% else %}<p>You haven't requested this table.</p>{% endif %}
+  {% if card.can_request and not card.booking %}
     <form method="post" action="{% url 'request-seat' card.event.id %}">{% csrf_token %}
       {% if card.seat_request.status == 'requested' %}<button class="secondary" name="action" value="withdraw" type="submit">Withdraw request</button>{% else %}<button name="action" value="request" type="submit">Request a seat</button>{% endif %}
     </form>
     <p class="muted">Requests close {{ card.event.seating_at|date:'D, j M, H:i' }} IST.</p>
-  {% else %}<p class="muted">Seat requests are closed or unavailable for this persona.</p>{% endif %}
+  {% elif not card.booking and card.event.status != 'cancelled' and card.seat_request.status != 'waitlisted' %}<p class="muted">Seat requests are closed or unavailable for this persona.</p>{% endif %}
 </article>
 {% endfor %}
+{% if member.kind != 'moderator' %}
+<section class="table-card" aria-labelledby="credits-title"><h2 id="credits-title">Your credits and payments</h2>
+  <p>Available free credits: {{ member.free_credits }}. Payments below are simulated; no money moves.</p>
+  <ul>{% for entry in ledger %}<li>{{ entry.booking.event.title }}: {% if entry.delta > 0 %}+{% endif %}{{ entry.delta }} credit ({{ entry.reason }}).</li>{% empty %}<li>No credit changes yet.</li>{% endfor %}</ul>
+  <ul>{% for payment in payments %}<li>{{ payment.booking.event.title }}: ₹{{ payment.display_amount|floatformat:2 }} — {{ payment.status }} (simulated).</li>{% empty %}<li>No simulated payments yet.</li>{% endfor %}</ul>
+</section>
+{% endif %}
 {% endblock %}

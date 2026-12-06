@@ -103,3 +103,80 @@ class SeatRequest(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["event", "member"], name="one_request_per_event_member")]
+
+
+class Booking(models.Model):
+    ACTIVE = ("held", "confirmed")
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    sandbox = models.ForeignKey(Sandbox, on_delete=models.CASCADE)
+    event = models.ForeignKey(Event, on_delete=models.CASCADE)
+    member = models.ForeignKey(Member, on_delete=models.CASCADE)
+    state = models.CharField(max_length=24, default="held", choices=[(v, v) for v in (
+        "held", "confirmed", "released", "expired", "cancelled", "cancelled_late", "cancelled_by_platform")])
+    hold_expires_at = models.DateTimeField()
+    pay_mode = models.CharField(max_length=12, null=True, blank=True, choices=[(v, v) for v in ("free_credit", "paid", "auto")])
+    payment = models.ForeignKey("Payment", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    checked_in = models.BooleanField(default=False)
+    created_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["event", "member"], condition=models.Q(state__in=["held", "confirmed"]), name="one_active_booking")]
+
+
+class Payment(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    sandbox = models.ForeignKey(Sandbox, on_delete=models.CASCADE)
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="payments")
+    amount_paise = models.PositiveIntegerField(default=policy.PRICE_PAISE)
+    status = models.CharField(max_length=12, default="pending", choices=[(v, v) for v in ("pending", "succeeded", "failed", "refunded")])
+    ever_succeeded = models.BooleanField(default=False)
+    created_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["booking"], condition=models.Q(status="pending"), name="one_pending_payment_per_booking")]
+
+
+class Refund(models.Model):
+    sandbox = models.ForeignKey(Sandbox, on_delete=models.CASCADE)
+    payment = models.OneToOneField(Payment, on_delete=models.CASCADE)
+    reason = models.CharField(max_length=60)
+    created_at = models.DateTimeField()
+
+
+class CreditLedger(models.Model):
+    sandbox = models.ForeignKey(Sandbox, on_delete=models.CASCADE)
+    member = models.ForeignKey(Member, on_delete=models.CASCADE)
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE)
+    delta = models.SmallIntegerField()
+    reason = models.CharField(max_length=8, choices=[("consume", "consume"), ("restore", "restore")])
+    created_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["booking"], condition=models.Q(reason="consume"), name="one_credit_consume"),
+            models.UniqueConstraint(fields=["booking"], condition=models.Q(reason="restore"), name="one_credit_restore"),
+            models.CheckConstraint(condition=models.Q(reason="consume", delta=-1) | models.Q(reason="restore", delta=1), name="ledger_reason_matches_delta"),
+        ]
+
+
+class Block(models.Model):
+    sandbox = models.ForeignKey(Sandbox, on_delete=models.CASCADE)
+    blocker = models.ForeignKey(Member, on_delete=models.CASCADE, related_name="blocks_made")
+    blocked = models.ForeignKey(Member, on_delete=models.CASCADE, related_name="blocks_received")
+    created_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["blocker", "blocked"], name="one_block_per_direction")]
+
+
+class PriorPair(models.Model):
+    sandbox = models.ForeignKey(Sandbox, on_delete=models.CASCADE)
+    member_a = models.ForeignKey(Member, on_delete=models.CASCADE, related_name="prior_pairs_a")
+    member_b = models.ForeignKey(Member, on_delete=models.CASCADE, related_name="prior_pairs_b")
+    event = models.ForeignKey(Event, on_delete=models.CASCADE)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["member_a", "member_b", "event"], name="one_prior_pair_per_event"),
+            models.CheckConstraint(condition=models.Q(member_a__lt=models.F("member_b")), name="prior_pair_ordered"),
+        ]

@@ -7,7 +7,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from core import policy
-from core.models import Event, Sandbox
+from core.models import Booking, Event, Sandbox
 
 
 def now(sandbox):
@@ -36,7 +36,11 @@ def next_milestone(sandbox):
 
 
 def handle_milestone(sandbox, event, label):
-    """CP2 dispatch stub; seating/expiry arrive in CP3 and consent handlers in CP4."""
+    """Dispatch seating now; reveal/attendance/consent handlers arrive in CP4."""
+    if label == "seating":
+        from core.services.seating_service import seat_event
+
+        seat_event(sandbox, event.pk)
 
 
 @transaction.atomic
@@ -44,12 +48,21 @@ def advance(sandbox):
     """Process due milestones once, under a lock on this sandbox."""
     locked = Sandbox.objects.select_for_update().get(pk=sandbox.pk)
     current = now(locked)
-    for item in milestones(locked):
-        event = item["event"]
-        if item["at"] <= current and not getattr(event, item["flag"]):
-            handle_milestone(locked, event, item["label"])
-            setattr(event, item["flag"], True)
-            event.save(update_fields=[item["flag"]])
+    from core.services.booking import expire_holds
+
+    while True:
+        due = next((item for item in milestones(locked)
+                    if item["at"] <= current and not getattr(item["event"], item["flag"])), None)
+        expiry = Booking.objects.filter(sandbox=locked, state="held", hold_expires_at__lte=current).order_by("hold_expires_at").values_list("hold_expires_at", flat=True).first()
+        if expiry is not None and (due is None or expiry <= due["at"]):
+            expire_holds(locked, expiry)
+        elif due:
+            event = due["event"]
+            handle_milestone(locked, event, due["label"])
+            setattr(event, due["flag"], True)
+            event.save(update_fields=[due["flag"]])
+        else:
+            return
 
 
 @transaction.atomic

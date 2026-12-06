@@ -37,3 +37,16 @@ RATE_LIMIT_WINDOWS = {
 SANDBOX_PURGE_BATCH = 100
 CLOCK_SKIP_PADDING = timedelta(minutes=1)
 PROFILE_LINE_MAX_CHARS = 120
+SEATING_SHAPES = ((SEATS_MAX, MIN_RECIPROCAL + 1), (SEATS_MAX, MIN_RECIPROCAL),
+                  (SEATS_MAX - 1, MIN_RECIPROCAL), (SEATS_MIN, MIN_RECIPROCAL))
+SEATING_SEARCH_BUDGET = 200_000
+SEATING_REASONS = {
+    "CAPACITY_COMPATIBLE_MEMBERS_SEATED_BY_LONGER_WAIT": "Others with the same preferences have waited longer. You're #{position} in the queue for this table. Paying can't move anyone up.",
+    "NO_VALID_TABLE_UNDER_CONSTRAINTS": "We couldn't form a table that fits everyone's stated preferences this time.",
+    "NO_COMPATIBLE_MEMBERS_IN_POOL": "Not enough members yet who match your preferences for this table.",
+    "RESTRICTED": "Your account is under review.",
+    "INACTIVE": "You weren't active for this table.",
+    "UNDER_18": "Tables are for adults aged 18 or older.",
+    "NOT_REQUESTED": "You haven't requested this table.",
+    "UNDETERMINED_SEARCH_LIMIT": "We couldn't finish finding a table within this demo's search limit. A seat is not guaranteed.",
+}

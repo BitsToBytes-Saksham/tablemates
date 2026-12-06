@@ -6,7 +6,7 @@ Tablemates is a dating product for early-career professionals that replaces swip
 
 CP1 walking skeleton is live at **<https://tablemates-zeta.vercel.app/>**: landing page, database-backed `/healthz`, security headers, maintenance mode, and custom error pages. Login and the product loop are not implemented yet. The owner gate remains open for the phone check and remaining usage evidence. Every person, venue and payment in the planned demo is fictional.
 
-The local checkout now includes CP2: isolated demo login, persona switching, seeded table requests, the sandbox clock, reset/delete and expiry. The owner approved continuing after the phone check; Neon dashboard evidence remains outstanding. Seating, checkout and consent handlers arrive in the next checkpoints. CP2 has not yet been pushed/deployed.
+The local checkout now includes CP3: isolated demo login, persona switching, seeded requests, the sandbox clock, reset/delete, expiry, seating/queue explanations, credit confirmation and simulated checkout/refunds. The owner approved continuing after the phone check; Neon dashboard evidence remains outstanding. Reveal, check-in, picks and messaging are CP4 work. CP2/CP3 have not yet been pushed/deployed.
 
 Published fictional demo credentials (each login creates a new private sandbox):
 

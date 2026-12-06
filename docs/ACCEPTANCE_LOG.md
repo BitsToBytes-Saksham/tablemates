@@ -84,3 +84,20 @@ After ingestion, Vercel classified both health requests and the landing request 
 | Delete | PASS — first browser returned to landing; opening /app/ redirected to /login. Refreshed Chrome still showed sandbox 4FD9B5 with its unchanged offset on Sun 6 Dec at 21:49 IST. |
 
 Browser testing began around 16:55–17:11 IST and completed at 21:49 IST after a pause. A stalled automation continuation was recovered by rebinding the existing tab; no application failure was involved. Temporary test windows were closed. The seed follows Appendix B's explicit 16-person roster; the contradictory CP2 count is explained in DECISIONS.md. Seating/booking handlers remain the specified CP2 stubs until CP3/CP4.
+
+## CP3 — local checks passed
+
+6 December 2026, about 23:15 IST, Windows / SQLite. No production migration or push at this checkpoint.
+
+| Done-when check | Observed result |
+|---|---|
+| Full suite | PASS — 78 tests in 43.279 s, no system-check issues; within the two-minute limit |
+| Seating oracle | PASS — 300 seeded random pools of 6–10 compared with independent exhaustive enumeration; 0 invalid tables, double seats, false-empty results or reason disagreements |
+| Seed seating | PASS — exact E1/E2 member sets and queue positions; Dev #1, Vikram #2, Sameer #3 at E1; Zoya/Farhan lack compatible candidates |
+| Booking properties | PASS — 300 sequences × 30 operations; all capacity, credit-ledger, refund, cancellation and money/seat invariants checked after all 9,000 steps |
+| Concurrency | PASS — 30 threads competed for six seats and produced exactly six holds; each thread closed its connection |
+| Browser credit path | PASS — ChatGPT in-app browser at 127.0.0.1:8002; Priya requested the Wednesday evening table, skipped to seating, saw expiry Tue 8 Dec 05:30 IST, and confirmed; displayed credits changed 1 → 0 |
+| Browser queue path | PASS — switched to Vikram and saw #2 plus the capacity explanation and "Paying can't move anyone up" |
+| Schema | PASS — core.0002 applied to local SQLite; active-booking, pending-payment, credit-ledger and refund uniqueness constraints included |
+
+The final two expiry regressions could not initially run because automatic approval review hit a usage limit. On the owner's continuation, all 78 tests passed. The single-payment replay/refund wording conflict and refill deadline choices are documented in DECISIONS.md. Check-in, private picks, results and messages remain CP4 work.

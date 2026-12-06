@@ -14,6 +14,10 @@ urlpatterns = [
     path("app/demo/skip", demo.skip, name="demo-skip"),
     path("app/demo/reset", demo.reset, name="demo-reset"),
     path("app/demo/delete", demo.delete, name="demo-delete"),
+    path("app/bookings/<uuid:booking_id>/confirm-credit", member.confirm_credit, name="confirm-credit"),
+    path("app/bookings/<uuid:booking_id>/checkout", member.checkout, name="checkout"),
+    path("app/bookings/<uuid:booking_id>/cancel", member.cancel_booking, name="cancel-booking"),
+    path("app/demo/venue-cancel", member.venue_cancel, name="venue-cancel"),
 ]
 
 handler404 = "core.views.public.not_found"

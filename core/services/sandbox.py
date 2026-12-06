@@ -79,6 +79,7 @@ def sandbox_required(view):
             sandbox.save(update_fields=["last_seen_at"])
             request.sandbox, request.member = sandbox, member
             clock.advance(sandbox)
+            member.refresh_from_db()
             response = view(request, *args, **kwargs)
             response["Cache-Control"] = "no-store"
             return response

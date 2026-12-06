@@ -1,0 +1,21 @@
+{% extends 'app/base.html' %}
+{% block title %}Simulated checkout · Tablemates{% endblock %}
+{% block app_content %}
+<h1 class="app-title">Simulated checkout.</h1>
+<article class="table-card">
+  <h2>Seat at {{ booking.event.title }}</h2>
+  <p>{{ booking.event.starts_at|date:'D, j M Y, H:i' }} IST.</p>
+  <p><strong>₹{{ price|floatformat:2 }}</strong> (incl. {{ gst_percent }}% GST, assumed).</p>
+  <p>Covers your seat, the host and the table booking. Food and drinks are paid to the café.</p>
+  <p>Free cancellation until {{ booking.event.reveal_at|date:'D, j M, H:i' }} IST.</p>
+  <p class="notice"><strong>SIMULATED PAYMENT: no money moves and no card details are collected.</strong></p>
+  {% if result %}<p role="status">{{ result }}</p>{% endif %}
+  <p>Payment status: {{ payment.status }}.</p>
+  {% if payment.status == 'pending' %}
+  <form method="post" action="{% url 'checkout' booking.pk %}">{% csrf_token %}<input type="hidden" name="payment_id" value="{{ payment.pk }}">
+    <div class="actions"><button name="outcome" value="success" type="submit">Simulate successful payment</button><button class="secondary" name="outcome" value="failure" type="submit">Simulate failed payment</button></div>
+  </form>
+  {% elif payment.status == 'failed' %}<p><a href="{% url 'checkout' booking.pk %}">Try another simulated payment</a></p>{% endif %}
+  <p><a href="{% url 'app-home' %}">Back to your tables</a></p>
+</article>
+{% endblock %}
