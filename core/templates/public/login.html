@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Try the demo · Tablemates{% endblock %}
+{% block content %}
+<section class="page-heading"><p class="eyebrow">Your own fictional world</p><h1>Try the demo.</h1></section>
+<aside class="notice"><h2>Before you begin</h2><p>This is a synthetic demo. Everyone here, including the cafés and payments, is fictional. Each login opens your own private sandbox, deleted after 7 days without use. Please don't enter real personal information.</p></aside>
+<section class="entry-panel">
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="{% url 'login' %}" class="login-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Start my private demo</button>
+  </form>
+  {% include 'public/demo_logins.html' %}
+</section>
+{% endblock %}

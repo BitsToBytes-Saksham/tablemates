@@ -22,3 +22,33 @@ h2 { font-size: 1.55rem; margin-top: 0; }
 .hero a { display: inline-flex; align-items: center; min-height: 44px; }
 footer { color: var(--muted); font-size: .8rem; padding-block: 2.5rem; }
 @media (max-width: 400px) { .site-header, main, footer { width: calc(100% - 2rem); } .badge { font-size: .7rem; } }
+button, input { font: inherit; }
+button, .button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .65rem 1rem; border: 1px solid var(--ink); border-radius: .5rem; background: var(--ink); color: var(--paper); font-weight: 600; cursor: pointer; text-decoration: none; }
+button:hover, .button:hover { background: #365448; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.secondary { background: transparent; color: var(--ink); }
+.secondary:hover { background: #e1e8db; }
+button[aria-current] { border-width: 2px; background: #e1e8db; }
+.text-button { border-color: transparent; background: transparent; color: var(--ink); text-decoration: underline; }
+.actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
+.entry-panel { padding-block: 2rem; max-width: 850px; }
+.page-heading { padding-block: 2rem; }
+.page-heading h1 { font-size: clamp(2.5rem, 5vw, 4rem); }
+.login-form { max-width: 420px; }
+.login-form label { display: block; font-weight: 600; margin-bottom: .35rem; }
+input { display: block; width: 100%; min-height: 44px; border: 1px solid var(--muted); border-radius: .4rem; background: white; padding: .6rem; }
+.error, .errorlist { color: #8a251e; }
+.error { border-left: 3px solid currentColor; padding: .75rem; }
+summary { min-height: 44px; padding-block: .65rem; cursor: pointer; }
+.demo-logins { margin-top: 1.5rem; overflow-wrap: anywhere; }
+dt { font-weight: 650; } dd { margin: 0 0 .8rem; }
+.app-heading { padding-block: 1.5rem; }
+.app-heading .badge { display: inline-block; }
+.app-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.app-title { font-size: clamp(2.2rem, 4vw, 3.2rem); margin-top: 0; }
+.table-card { background: white; border: 1px solid var(--line); border-radius: .8rem; padding: 1.4rem; margin-block: 1.3rem; }
+.demo-controls { background: #eef0e7; border: 1px solid var(--line); border-radius: .8rem; padding: 1.3rem; overflow-wrap: anywhere; }
+.demo-controls form { margin-block: .8rem; }
+.demo-controls button { width: 100%; }
+.muted { color: var(--muted); font-size: .9rem; }
+@media (max-width: 760px) { .app-grid { grid-template-columns: minmax(0, 1fr); } .demo-controls { grid-row: 1; } }

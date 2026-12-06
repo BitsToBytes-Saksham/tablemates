@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="app-heading" aria-label="Your demo">
+  <p class="badge">Synthetic demo: everyone here is fictional</p>
+  <p>Private sandbox <strong id="sandbox-label">{{ sandbox.label }}</strong> · You are {% if member.kind == 'moderator' %}the Moderator{% else %}{{ member.first_name }}{% endif %}</p>
+  <nav class="actions persona-switcher" aria-label="Switch persona">
+    {% for persona in personas %}<form method="post" action="{% url 'switch-persona' persona.key %}">{% csrf_token %}<button class="secondary" type="submit" {% if persona.selected %}aria-current="true"{% endif %}>{{ persona.name }}</button></form>{% endfor %}
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="text-button" type="submit">Log out</button></form>
+  </nav>
+</section>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<div class="app-grid">
+  <section>{% block app_content %}{% endblock %}</section>
+  <aside class="demo-controls" aria-labelledby="controls-title">
+    <h2 id="controls-title">Demo controls</h2>
+    <p>Only your private world changes.</p>
+    <p>Demo time<br><strong id="sandbox-clock">{{ clock_time|date:'D, j M Y, H:i' }} IST</strong></p>
+    {% if next_milestone %}<form method="post" action="{% url 'demo-skip' %}">{% csrf_token %}<button type="submit">Skip to: {{ next_milestone.label }} for the {{ next_milestone.event.title }} ({{ next_milestone.at|date:'D, H:i' }} IST)</button></form>{% else %}<p>You've reached the end of this world's timeline.</p>{% endif %}
+    <details><summary>Reset or delete this sandbox</summary>
+      <p>Reset replaces this fictional world with a new one. Delete removes it and logs you out. Both affect only this sandbox.</p>
+      <form method="post" action="{% url 'demo-reset' %}">{% csrf_token %}<button class="secondary" type="submit">Reset this sandbox</button></form>
+      <form method="post" action="{% url 'demo-delete' %}">{% csrf_token %}<button class="secondary" type="submit">Delete this sandbox</button></form>
+    </details>
+  </aside>
+</div>
+{% endblock %}

@@ -29,3 +29,11 @@ RATE_LIMITS = {
     "messages_per_member_minute": 10,
     "reports_per_member_hour": 10,
 }
+RATE_LIMIT_WINDOWS = {
+    "sandbox_create_per_ip_hour": timedelta(hours=1),
+    "messages_per_member_minute": timedelta(minutes=1),
+    "reports_per_member_hour": timedelta(hours=1),
+}
+SANDBOX_PURGE_BATCH = 100
+CLOCK_SKIP_PADDING = timedelta(minutes=1)
+PROFILE_LINE_MAX_CHARS = 120

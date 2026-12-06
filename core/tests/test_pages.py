@@ -30,12 +30,18 @@ handler500 = "core.views.public.server_error"
 
 @override_settings(DEBUG=False, SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=["testserver"])
 class PageTests(TestCase):
-    def test_landing_has_notice_and_honest_checkpoint_status(self):
+    def test_landing_has_notice_and_working_demo_entry(self):
         response = self.client.get("/")
         self.assertContains(response, "Meet first.")
         self.assertContains(response, "This is a synthetic demo.")
         self.assertContains(response, "Please don't enter real personal information.")
-        self.assertContains(response, "Demo login and booking become available in the next checkpoints.")
+        for persona in ("priya", "arjun", "vikram", "moderator"):
+            self.assertContains(response, f"{persona}.demo")
+            self.assertContains(response, f"tablemates-{persona}")
+        self.assertContains(response, 'action="/demo/start/priya"')
+        self.assertContains(response, 'action="/demo/start/vikram"')
+        self.assertContains(response, "Try as Priya")
+        self.assertContains(response, "Try as Vikram")
         self.assertContains(response, 'href="/static/core/app.css"')
         self.assertContains(response, 'href="#main"')
 
@@ -100,8 +106,10 @@ class PageTests(TestCase):
         for route in ("/application", "/demography", "/login-help"):
             self.assertEqual(self.client.get(route).status_code, 404)
 
-    def test_maintenance_off_does_not_intercept_unbuilt_routes(self):
-        self.assertEqual(self.client.get("/login").status_code, 404)
+    def test_maintenance_off_allows_login(self):
+        response = self.client.get("/login")
+        self.assertContains(response, "Start my private demo")
+        self.assertContains(response, "This is a synthetic demo.")
 
     @override_settings(SECURE_SSL_REDIRECT=True, SECURE_HSTS_SECONDS=3600)
     def test_https_redirect_and_trusted_proxy(self):

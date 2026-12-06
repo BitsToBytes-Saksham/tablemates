@@ -1,8 +1,8 @@
 # Acceptance log
 
-## CP1 / E4 part 1 — deployed; owner gate open
+## CP1 / E4 part 1 — deployed; owner approved continuation
 
-Date: 6 December 2026 (IST). Production: <https://tablemates-zeta.vercel.app/>. The phone check and missing dashboard evidence remain pending; CP1 is not closed.
+Date: 6 December 2026 (IST). Production: <https://tablemates-zeta.vercel.app/>. The owner replied continue and confirmed that the landing page and health endpoint passed on a OnePlus CE Nord 2. Browser and exact phone-test time were not supplied. Neon dashboard evidence remains outstanding and is not recorded as a pass.
 
 | Check | Result / evidence |
 |---|---|
@@ -12,7 +12,7 @@ Date: 6 December 2026 (IST). Production: <https://tablemates-zeta.vercel.app/>. 
 | Local HTTP smoke check | PASS — `/`, `/healthz`, `/static/core/app.css` all HTTP 200 at 01:11 IST; health returned `{"ok": true, "db": true, "version": "CP1-local"}` |
 | Public HTTPS URL and deployment time (IST) | PASS — canonical URL above; corrected production deployment READY, verified 6 Dec 09:20 IST |
 | `/` and `/healthz` on desktop | PASS — Windows, ChatGPT in-app browser, 6 Dec about 09:21 IST; styled page and synthetic notice present, screenshot inspected at 1265 × 712; health JSON correct |
-| `/` and `/healthz` on phone | Not run — record device, browser, time and result |
+| `/` and `/healthz` on phone | PASS reported by owner on 6 Dec — OnePlus CE Nord 2; browser and exact test time not supplied |
 | Deployed health has `db: true` | PASS — HTTP 200, `{"ok": true, "db": true, "version": "CP1"}`; production migrations and cache creation also succeeded |
 | HTTP redirect and CSS | PASS — HTTP 308 to the HTTPS canonical URL; CSS HTTP 200, 2045 bytes |
 | Security headers | PASS — CSP, DENY framing, nosniff, same-origin referrer policy and HSTS max-age=3600 present on production HTML |
@@ -23,7 +23,7 @@ Date: 6 December 2026 (IST). Production: <https://tablemates-zeta.vercel.app/>. 
 | Free plans and terms | Verified Vercel Hobby and Neon Free; Vercel reported 1,000,000 invocations and 4 active CPU hours included per rolling 30 days. Owner confirmed Hobby's terms fit this assignment. |
 | Hosting choice | Vercel function `sin1`, Neon `aws-ap-southeast-1`; no fallback or paid feature used |
 
-CP1 remains open. The owner must supply the phone and missing dashboard observations and reply **continue** before CP2. The later E4 overnight cold-start, wipe drill and three-guide-run usage checks belong to CP7. No production reset has been performed.
+The owner authorized continuation to CP2 and confirmed the phone check. Neon dashboard observations remain an explicitly unverified evidence item. The later E4 overnight cold-start, wipe drill and three-guide-run usage checks belong to CP7. No production reset has been performed.
 
 ### Ten-load usage observation
 
@@ -69,3 +69,18 @@ After ingestion, Vercel classified both health requests and the landing request 
 - The single targeted fix succeeded: deployment `dpl_Dvjdo7XW4fTtG2nRAC8NfLySWvqC` reached READY and `/` returned 200 with the expected content. Health, redirect, CSS and security-header checks passed. Runtime invocation metadata confirmed Python 3.12 in `sin1`.
 - Git-deployment verification initially hit a Windows CLI-wrapper error: query-string ampersands were interpreted as command separators (`'target' is not recognized`, `'limit' is not recognized`). The one retry uses the API path without query-string separators and filters the returned deployment list in memory. No app or database change was involved.
 - Git verification retry succeeded. Commit `bd7c318179c03347144af99292c3da9df41412aa` on `main` automatically created production deployment `dpl_8Ubh8MonSd3c5ToCe7oKMA6xEe1V` with source `git`, state READY, and the canonical alias. Project metadata confirmed all seven environment variables target production only; signing key and database URL are sensitive values. No values were displayed.
+
+## CP2 — local checks passed
+
+6 December 2026, Windows, local SQLite; no CP2 production migration or push performed at this checkpoint.
+
+| Done-when check | Observed result |
+|---|---|
+| Full test suite | PASS — 45 tests in 1.371 s; no Django system-check issues. Includes 20 independent logins, foreign-object 404s, session rotation, CSRF, persona scope, reset/delete cascades, expiry, clock replay, concurrent rate consumption and live-counter retention under cache pressure. |
+| Migrations | PASS — core.0001_initial applied locally; makemigrations --check --dry-run reports no changes. |
+| Same Priya login in two browsers | PASS — ChatGPT in-app browser and separate Chrome Incognito window, both at 127.0.0.1:8001; sandbox labels 36B1FB and 4FD9B5. |
+| Skip stays isolated | PASS — first browser moved to Mon 7 Dec 17:31 IST; refreshed second browser stayed on real Sun 6 Dec with its original label. |
+| Reset | PASS — first browser received new sandbox 4F5BC8, original lead Priya and current-time clock; other sandbox retained. |
+| Delete | PASS — first browser returned to landing; opening /app/ redirected to /login. Refreshed Chrome still showed sandbox 4FD9B5 with its unchanged offset on Sun 6 Dec at 21:49 IST. |
+
+Browser testing began around 16:55–17:11 IST and completed at 21:49 IST after a pause. A stalled automation continuation was recovered by rebinding the existing tab; no application failure was involved. Temporary test windows were closed. The seed follows Appendix B's explicit 16-person roster; the contradictory CP2 count is explained in DECISIONS.md. Seating/booking handlers remain the specified CP2 stubs until CP3/CP4.

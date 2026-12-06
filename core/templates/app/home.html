@@ -1,0 +1,23 @@
+{% extends 'app/base.html' %}
+{% block title %}Your tables · Tablemates{% endblock %}
+{% block app_content %}
+<h1 class="app-title">Your tables.</h1>
+{% if member.kind == 'moderator' %}<p>This persona is for moderation. Switch to a member to request a seat.</p>{% else %}
+  <p class="badge">Verified cohort member (simulated)</p>
+  <p>Free table credits: <strong>{{ member.free_credits }}</strong></p>
+{% endif %}
+{% for card in cards %}
+<article class="table-card">
+  <p class="eyebrow">{{ card.event.area }} · {{ card.event.language }}</p>
+  <h2>{{ card.event.title }}</h2>
+  <p>{{ card.event.starts_at|date:'D, j M Y, H:i' }}–{{ card.event.ends_at|date:'H:i' }} IST · Up to {{ card.event.capacity }} people</p>
+  {% if card.seat_request.status == 'requested' %}<p><strong>Request recorded.</strong> A seat is not guaranteed.</p>{% elif card.seat_request.status == 'withdrawn' %}<p>Request withdrawn.</p>{% else %}<p>You haven't requested this table.</p>{% endif %}
+  {% if card.can_request %}
+    <form method="post" action="{% url 'request-seat' card.event.id %}">{% csrf_token %}
+      {% if card.seat_request.status == 'requested' %}<button class="secondary" name="action" value="withdraw" type="submit">Withdraw request</button>{% else %}<button name="action" value="request" type="submit">Request a seat</button>{% endif %}
+    </form>
+    <p class="muted">Requests close {{ card.event.seating_at|date:'D, j M, H:i' }} IST.</p>
+  {% else %}<p class="muted">Seat requests are closed or unavailable for this persona.</p>{% endif %}
+</article>
+{% endfor %}
+{% endblock %}

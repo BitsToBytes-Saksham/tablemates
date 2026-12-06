@@ -4,11 +4,19 @@
   <p class="eyebrow">A small table. A different beginning.</p>
   <h1 id="hero-title">Meet first.<br>Match only if you both want to.</h1>
   <p class="intro">A seat at a small hosted table with five people from your world. Afterwards, privately say who you'd like to see again. Nothing is shown unless it's mutual.</p>
-  <p class="status">The demo is being built. This is the first working checkpoint.</p>
 </section>
 <aside class="notice" aria-labelledby="demo-title">
   <h2 id="demo-title">A fictional world, just for trying it out.</h2>
   <p>This is a synthetic demo. Everyone here, including the cafés and payments, is fictional. Each login opens your own private sandbox, deleted after 7 days without use. Please don't enter real personal information.</p>
-  <p>Demo login and booking become available in the next checkpoints.</p>
 </aside>
+<section class="entry-panel" aria-labelledby="try-title">
+  <h2 id="try-title">Pull up a chair.</h2>
+  <p>Each demo login creates a fresh private world. Nothing you do changes anyone else's demo.</p>
+  <div class="actions">
+    <form method="post" action="{% url 'demo-start' 'priya' %}">{% csrf_token %}<button type="submit">Try as Priya</button></form>
+    <form method="post" action="{% url 'demo-start' 'vikram' %}">{% csrf_token %}<button class="secondary" type="submit">Try as Vikram</button></form>
+    <a class="button secondary" href="{% url 'login' %}">Choose a demo login</a>
+  </div>
+  {% include 'public/demo_logins.html' %}
+</section>
 {% endblock %}
