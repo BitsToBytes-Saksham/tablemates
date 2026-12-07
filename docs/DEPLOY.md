@@ -137,3 +137,13 @@ The Vercel template correction succeeded, so no PythonAnywhere account or app wa
 On the host's Linux Bash console, clone the repository using authorized private-repository access, create a Python 3.12 virtual environment, and install requirements.txt. Configure the secret and DEBUG=0 directly in the hosting environment, with the exact HTTPS host/origin, MAINTENANCE_MODE=0 and VERSION=CP1. Omit DATABASE_URL and VERCEL for persistent SQLite.
 
 Run migrate, createcachetable, collectstatic --noinput, and check --deploy. Configure the same virtualenv and tablemates.wsgi.application in the Web tab, enable HTTPS, and reload. Repeat the acceptance checks and record the actual expiry/renewal date. Never reset production as a deployment step.
+
+## CP4 deployment update — 7 December 2026
+
+The same Hobby project, Neon Free project, Singapore regions and canonical domain were retained. Production now has core migrations 0001–0003 and VERSION=CP4.
+
+Captured the direct Neon connection into memory, set only the management process environment, and ran migrate --plan, migrate --noinput, createcachetable and check --deploy. The plan contained only new tables, fields and constraints. All migrations passed; the existing cache table was retained. W005/W021 remained the only documented deploy warnings. The temporary management signing key was never sent to Vercel; its existing signing key stayed unchanged. Environment values were restored/cleared in a finally block.
+
+Updated only the production VERSION variable through stdin, checked the dry-run upload list (81 permitted files; no environment files, virtualenv, local databases or collected staticfiles), then ran vercel deploy --prod --yes in the existing scope. Deployment dpl_3WZAfs7iSui5pcujCGSRMSsULr5K reached READY and was assigned to the canonical domain. No fallback, upgrade or production data reset was used.
+
+Public landing, CSS and /healthz passed; health returned ok=true, db=true, version=CP4. The complete live core loop was exercised in a fresh private sandbox. See the acceptance log for exact timings and the still-pending owner phone run. The Git push after this checkpoint uses the same already-migrated schema.

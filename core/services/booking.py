@@ -5,7 +5,7 @@ from django.db.models import F
 from django.http import Http404
 
 from core import policy
-from core.models import Booking, CreditLedger, Event, Member, Payment, Refund, SeatRequest
+from core.models import Booking, CreditLedger, Event, Member, Payment, Pick, Refund, SeatRequest
 from core.services.sandbox import own_object
 
 
@@ -167,6 +167,7 @@ def cancel_event(sandbox, event_id, at=None):
         return
     event.status = "cancelled"
     event.save(update_fields=["status"])
+    Pick.objects.filter(sandbox=sandbox, event=event).delete()
     for booking in Booking.objects.filter(sandbox=sandbox, event=event, state__in=Booking.ACTIVE).order_by("pk"):
         if booking.state == "confirmed":
             booking.state = "cancelled_by_platform"

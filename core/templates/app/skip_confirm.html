@@ -1,0 +1,8 @@
+{% extends 'app/base.html' %}
+{% block title %}Before skipping · Tablemates{% endblock %}
+{% block app_content %}
+<h1 class="app-title">Before you skip ahead.</h1>
+{% for warning in skip_warnings %}<p class="notice">{% if warning.kind == 'hold' %}Your seat offer expires at {{ warning.time|date:'D, j M, H:i' }} IST. Skipping will release it.{% else %}You haven't checked in. Skipping past {{ warning.time|date:'D, j M, H:i' }} IST will end the table; you won't be able to pick or be picked.{% endif %}</p>{% endfor %}
+<form method="post" action="{% url 'demo-skip' %}">{% csrf_token %}<input type="hidden" name="target" value="{{ skip_target }}"><button name="confirm" value="yes" type="submit">Skip anyway</button></form>
+<p><a href="{% url 'app-home' %}">Go back and keep the current time</a></p>
+{% endblock %}

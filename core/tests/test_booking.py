@@ -210,8 +210,8 @@ class BookingTests(TestCase):
                 world, members, events = booking_world()
                 for step in range(30):
                     op = rng.choice(("request", "seat", "seat", "credit", "checkout", "success", "success", "failure", "replay", "skip", "cancel", "venue"))
-                    books = list(Booking.objects.filter(sandbox=world))
-                    payments = list(Payment.objects.filter(sandbox=world))
+                    books = list(Booking.objects.filter(sandbox=world)) if op in ("credit", "checkout", "cancel", "success", "failure", "replay") else []
+                    payments = list(Payment.objects.filter(sandbox=world)) if op in ("success", "failure", "replay") else []
                     try:
                         if op == "request":
                             set_seat_request(world, rng.choice(members), rng.choice(events).pk, rng.choice(("request", "withdraw")))
@@ -244,10 +244,10 @@ class BookingTests(TestCase):
         print("Booking properties: 300 sequences × 30 operations; invariants checked after all 9,000 steps.")
 
     def assert_invariants(self, world):
-        books = {row["id"]: row for row in Booking.objects.filter(sandbox=world).values()}
-        payments = {row["id"]: row for row in Payment.objects.filter(sandbox=world).values()}
+        books = {row["id"]: row for row in Booking.objects.filter(sandbox=world).values("id", "event_id", "member_id", "state", "pay_mode", "payment_id")}
+        payments = {row["id"]: row for row in Payment.objects.filter(sandbox=world).values("id", "booking_id", "status", "ever_succeeded", "amount_paise")}
         refunds = Counter(Refund.objects.filter(sandbox=world).values_list("payment_id", flat=True))
-        ledger = list(CreditLedger.objects.filter(sandbox=world).values())
+        ledger = list(CreditLedger.objects.filter(sandbox=world).values("booking_id", "member_id", "reason", "delta"))
         credit_delta, ledger_counts = defaultdict(int), Counter()
         for row in ledger:
             credit_delta[row["member_id"]] += row["delta"]
@@ -257,7 +257,7 @@ class BookingTests(TestCase):
             self.assertEqual(row["free_credits"], policy.FREE_FIRST_TABLE_CREDITS + credit_delta[row["id"]])
         active = [row for row in books.values() if row["state"] in Booking.ACTIVE]
         self.assertEqual(len(active), len({(row["event_id"], row["member_id"]) for row in active}))
-        for event in Event.objects.filter(sandbox=world).values():
+        for event in Event.objects.filter(sandbox=world).values("id", "capacity", "status"):
             taken = sum(row["event_id"] == event["id"] for row in active)
             self.assertLessEqual(taken, event["capacity"])
             if event["status"] == "cancelled":
@@ -363,7 +363,9 @@ class BookingRouteTests(TestCase):
         self.assertFalse(Event.objects.filter(sandbox=other, status="cancelled").exists())
 
     def test_expiry_refills_without_spending_the_expired_members_credit(self):
-        self.client.post("/app/demo/skip")
+        response = self.client.post("/app/demo/skip")
+        self.assertContains(response, "Your seat offer expires at")
+        self.client.post("/app/demo/skip", {"confirm": "yes", "target": response.context["skip_target"]})
         self.hold.refresh_from_db()
         self.member.refresh_from_db()
         self.assertEqual(self.hold.state, "expired")
@@ -377,7 +379,9 @@ class BookingRouteTests(TestCase):
         arjun = Member.objects.get(sandbox=self.world, key="arjun")
         Member.objects.filter(pk=arjun.pk).update(driven=True)
         Booking.objects.filter(sandbox=self.world, event=self.event, member=arjun).update(state="held", pay_mode=None)
-        self.client.post("/app/demo/skip")
+        response = self.client.post("/app/demo/skip")
+        self.assertContains(response, "Your seat offer expires at")
+        self.client.post("/app/demo/skip", {"confirm": "yes", "target": response.context["skip_target"]})
         active = Booking.objects.filter(sandbox=self.world, event=self.event, state__in=Booking.ACTIVE)
         self.assertSetEqual(set(active.values_list("member__key", flat=True)), {"meera", "ananya", "kabir", "rahul", "vikram", "sameer"})
         self.assertEqual(Booking.objects.filter(sandbox=self.world, event=self.event, state="expired").count(), 2)

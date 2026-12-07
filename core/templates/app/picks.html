@@ -1,0 +1,14 @@
+{% extends 'app/base.html' %}
+{% block title %}Private picks · Tablemates{% endblock %}
+{% block app_content %}
+<h1 class="app-title">Who would you see again?</h1>
+<p>Choose up to {{ max_picks }} attendees. Your choices stay private. Nothing is shown unless you both choose each other.</p>
+<p>You can change your choices until {{ event.results_at|date:'D, j M, H:i' }} IST. You can also choose nobody.</p>
+{% if saved %}<p role="status">Your private choices are saved.</p>{% endif %}
+<form method="post" action="{% url 'picks' event.pk %}">{% csrf_token %}
+  <fieldset><legend>Your choices</legend>
+  {% for profile in candidates %}<div class="pick-card">{% include 'app/profile.html' %}<label class="checkbox-label"><input type="checkbox" name="picks" value="{{ profile.id }}" {% if profile.selected %}checked{% endif %}>See again: {{ profile.first_name }}</label></div>{% empty %}<p>No eligible attendees are available to pick.</p>{% endfor %}
+  </fieldset><button type="submit">Save private picks</button>
+</form>
+<p><a href="{% url 'app-home' %}">Back to your tables</a></p>
+{% endblock %}

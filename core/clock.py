@@ -36,11 +36,20 @@ def next_milestone(sandbox):
 
 
 def handle_milestone(sandbox, event, label):
-    """Dispatch seating now; reveal/attendance/consent handlers arrive in CP4."""
+    """Run the approved script at each scheduled milestone; reveal itself only sets its flag."""
     if label == "seating":
         from core.services.seating_service import seat_event
 
         seat_event(sandbox, event.pk)
+    else:
+        from core.services import picks
+
+        if label == "table starts":
+            picks.scripted_checkins(sandbox, event)
+        elif label == "table ends (picks open)":
+            picks.scripted_picks(sandbox, event)
+        elif label == "results":
+            picks.finish_results(sandbox, event.pk)
 
 
 @transaction.atomic

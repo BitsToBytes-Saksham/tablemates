@@ -24,7 +24,13 @@
     {% elif card.booking.state == 'confirmed' %}
       <p><strong>Seat confirmed.</strong> {% if card.booking.pay_mode == 'free_credit' %}Paid with one free credit.{% elif card.booking.pay_mode == 'paid' %}Payment was simulated.{% else %}Confirmed by the demo script.{% endif %}</p>
       <p>Free cancellation until {{ card.event.reveal_at|date:'D, j M, H:i' }} IST.</p>
-      <form method="post" action="{% url 'cancel-booking' card.booking.pk %}">{% csrf_token %}{% if card.free_cancellation %}<p>Cancelling now restores your credit or simulated payment.</p><button class="secondary" type="submit">Cancel and restore</button>{% else %}<p>The free cancellation cutoff has passed. Cancelling now restores nothing.</p><button class="secondary" type="submit">Cancel without a restore</button>{% endif %}</form>
+      {% if card.can_reveal %}<p><a class="button" href="{% url 'table' card.event.pk %}">Meet your table</a></p>{% endif %}
+      {% if card.needs_checkin %}<p>Host code for this demo: <strong>{{ host_code }}</strong></p><form method="post" action="{% url 'checkin' card.event.pk %}">{% csrf_token %}<label for="host-code-{{ card.event.pk }}">Host code</label><input id="host-code-{{ card.event.pk }}" name="host_code" required inputmode="numeric" autocomplete="off"><button type="submit">Check in</button></form>{% endif %}
+      {% if card.can_pick %}<p><a class="button" href="{% url 'picks' card.event.pk %}">Make private picks</a></p>{% endif %}
+      {% if card.can_cancel %}<form method="post" action="{% url 'cancel-booking' card.booking.pk %}">{% csrf_token %}{% if card.free_cancellation %}<p>Cancelling now restores your credit or simulated payment.</p><button class="secondary" type="submit">Cancel and restore</button>{% else %}<p>The free cancellation cutoff has passed. Cancelling now restores nothing.</p><button class="secondary" type="submit">Cancel without a restore</button>{% endif %}</form>{% endif %}
+      {% if card.event.results_done %}
+        {% for result in card.results %}{% if result.active %}<p>It's mutual with {{ result.name }}. Say hello.</p><a class="button" href="{% url 'conversation' result.id %}">Message {{ result.name }}</a>{% else %}<p>This connection has ended.</p>{% endif %}{% empty %}<p>No mutual picks this time. Nobody will ever see who picked whom.</p>{% endfor %}
+      {% endif %}
     {% else %}<p><strong>{{ card.booking.state_label }}.</strong></p>{% endif %}
   {% elif card.seat_request.status == 'waitlisted' %}<p><strong>Waitlisted{% if card.seat_request.queue_position %} · #{{ card.seat_request.queue_position }}{% endif %}</strong></p><p>{{ card.reason }}</p>
   {% elif card.seat_request.status == 'requested' %}<p><strong>Request recorded.</strong> A seat is not guaranteed.</p>{% elif card.seat_request.status == 'withdrawn' %}<p>Request withdrawn.</p>{% else %}<p>You haven't requested this table.</p>{% endif %}
@@ -36,6 +42,7 @@
   {% elif not card.booking and card.event.status != 'cancelled' and card.seat_request.status != 'waitlisted' %}<p class="muted">Seat requests are closed or unavailable for this persona.</p>{% endif %}
 </article>
 {% endfor %}
+{% if connections %}<section class="table-card"><h2>Your connections</h2><ul>{% for connection in connections %}<li>{% if connection.active %}<a href="{% url 'conversation' connection.id %}">{{ connection.name }}</a>{% else %}This connection has ended.{% endif %}</li>{% endfor %}</ul></section>{% endif %}
 {% if member.kind != 'moderator' %}
 <section class="table-card" aria-labelledby="credits-title"><h2 id="credits-title">Your credits and payments</h2>
   <p>Available free credits: {{ member.free_credits }}. Payments below are simulated; no money moves.</p>

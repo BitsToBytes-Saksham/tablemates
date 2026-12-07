@@ -1,0 +1,18 @@
+{% extends 'app/base.html' %}
+{% block title %}Your table · Tablemates{% endblock %}
+{% block app_content %}
+<h1 class="app-title">Your tablemates.</h1>
+<section class="table-card"><h2>{{ event.title }}</h2><p>{{ event.starts_at|date:'D, j M Y, H:i' }} IST</p>
+  <h3>{{ event.venue_name }}</h3><p>{{ event.venue_address }}</p>
+  {% if booking.checked_in %}<p><strong>You're checked in.</strong></p>
+  {% elif can_checkin %}<p>Host code for this demo: <strong>{{ host_code }}</strong></p><form method="post" action="{% url 'checkin' event.pk %}">{% csrf_token %}<label for="host-code">Host code</label><input id="host-code" name="host_code" required inputmode="numeric" autocomplete="off"><button type="submit">Check in</button></form>
+  {% else %}<p>Check-in is available only from the table's start until its end.</p>{% endif %}
+  {% if can_pick %}<p><a class="button" href="{% url 'picks' event.pk %}">Make private picks</a></p>{% endif %}
+</section>
+<section aria-labelledby="tablemates-title"><h2 id="tablemates-title">{{ profiles|length }} tablemates</h2>
+  {% for profile in profiles %}{% include 'app/profile.html' %}{% endfor %}
+</section>
+<section class="table-card"><h2>Meet safely</h2><ul><li>Meet only at the venue.</li><li>Tell a friend where you'll be.</li><li>Leave whenever you like.</li><li>Emergency: call {{ emergency_number }}.</li></ul></section>
+<section class="table-card"><h2>Conversation cards</h2><ul>{% for prompt in prompts %}<li>{{ prompt }}</li>{% endfor %}</ul></section>
+<p><a href="{% url 'app-home' %}">Back to your tables</a></p>
+{% endblock %}

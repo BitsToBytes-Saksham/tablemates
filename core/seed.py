@@ -29,6 +29,10 @@ ROSTER = [
 ]
 E1_REQUESTS = "meera ananya zoya arjun kabir rahul dev vikram sameer farhan".split()
 E2_REQUESTS = "divya tanvi dev vikram sameer nikhil joseph".split()
+SCRIPTED_PICKS = (
+    {"arjun": ("priya",), "kabir": ("priya", "ananya"), "ananya": ("kabir",), "meera": ("arjun",)},
+    {"vikram": ("priya",), "dev": ("tanvi",), "tanvi": ("dev",)},
+)
 
 
 def persona_key(persona):

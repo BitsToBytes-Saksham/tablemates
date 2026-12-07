@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import Http404
 from django.middleware.csrf import rotate_token
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from core import clock, policy
@@ -80,7 +80,11 @@ def sandbox_required(view):
             request.sandbox, request.member = sandbox, member
             clock.advance(sandbox)
             member.refresh_from_db()
-            response = view(request, *args, **kwargs)
+            try:
+                response = view(request, *args, **kwargs)
+            except Http404:
+                # A refused late request must not roll back due result/pick cleanup.
+                response = render(request, "errors/404.html", status=404)
             response["Cache-Control"] = "no-store"
             return response
     return wrapped

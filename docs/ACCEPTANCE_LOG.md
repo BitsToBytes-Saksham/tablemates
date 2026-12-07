@@ -101,3 +101,33 @@ Browser testing began around 16:55–17:11 IST and completed at 21:49 IST after 
 | Schema | PASS — core.0002 applied to local SQLite; active-booking, pending-payment, credit-ledger and refund uniqueness constraints included |
 
 The final two expiry regressions could not initially run because automatic approval review hit a usage limit. On the owner's continuation, all 78 tests passed. The single-payment replay/refund wording conflict and refill deadline choices are documented in DECISIONS.md. Check-in, private picks, results and messages remain CP4 work.
+
+## CP4 — deployed; OWNER GATE pending
+
+7 December 2026. Production URL: <https://tablemates-zeta.vercel.app/>. No CP5 work has started.
+
+| Check | Observed result |
+|---|---|
+| Full local suite after the final code changes | PASS — 104 tests in 98.260 s; 300 seating pools, all 9,000 booking steps and the 30-thread race retained; no system-check issues |
+| Required pre-commit rerun | PASS — 104 tests in 40.499 s; 2026-12-07 17:42 IST |
+| Migration consistency | PASS — makemigrations --check --dry-run reports no changes |
+| Consent and visibility | PASS — all four mutual-choice truth-table rows, no-shows, self/foreign picks, maximum/replay/late picks, block-before-results, row deletion, stage/owner/moderator/cross-sandbox access, message escaping/limits, unmatch and CSRF covered |
+| Complete automated guide | PASS — Priya's first table through mutual Arjun/message, Vikram #2, paid second table, processed-payment replay, venue refund and both skip warnings; asserts UI and database state |
+| Local browser walkthrough | PASS functionally — request, credit, five previews/venue, check-in, private Arjun pick, mutual result and visible sent message; interrupted, so no uninterrupted timing claimed |
+| Production migration | PASS — core.0001, .0002 and .0003 applied through the direct connection; no reset or destructive migration |
+| Production check --deploy | Completed with only the already documented W005/W021 warnings; temporary management credentials cleared, runtime signing key unchanged |
+| Upload and deployment | PASS — exclusions checked; 81 permitted files; production deployment dpl_3WZAfs7iSui5pcujCGSRMSsULr5K READY on the existing Hobby project |
+| Public smoke check | PASS — landing 200, CSS 200, health 200 with ok=true, db=true, version=CP4 |
+| Live guided desktop run | PASS functionally; first timed run 231.142 s, above the 180 s target |
+| Batched live browser retry | PASS — 92.246 s including navigation recovery, from fresh Priya entry through visible sent message |
+| Owner phone run under three minutes | Not run/reported yet — requires the owner; CP1's earlier phone check does not substitute for this core-loop check |
+
+### Live timing details and limits
+
+Tester: Codex using ChatGPT's in-app desktop browser over public HTTPS, with a fresh private sandbox and no authentication bypass. First timed run: 7 Dec 16:27:38.517–16:31:29.659 IST, 231.142 s. This included pauses between tool calls and is recorded as above target.
+
+The batched retry ran 16:34:15.003–16:35:47.249 IST, 92.246 s. It checked the request/hold, free credit, five tablemate previews, check-in, saved private Arjun pick, mutual result and visible message. The browser initially returned "No node found at given location" when clicking the reveal link during navigation; one recovery refreshed the observed state and waited for navigation before continuing. Recovery time is included in 92.246 s. No application change was needed for this browser-tool race.
+
+Earlier interrupted runs and browser focus/continuation timeouts are not counted as timed passes. An earlier focused CP4 test command was blocked by the approval service's usage limit; on resumption, all 30 focused tests passed. Adding skip warnings initially required two old expiry tests to explicitly confirm the warning; the original expiry/refill assertions were retained and passed in the full suite.
+
+The owner must run the README core-loop walkthrough on their phone with a stopwatch and report the elapsed time and browser, then reply continue. Neon dashboard usage remains unverified from CP1. CP4 is deployed but its owner gate is not represented as complete.

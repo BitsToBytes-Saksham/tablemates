@@ -4,9 +4,9 @@ Tablemates is a dating product for early-career professionals that replaces swip
 
 ## Build status
 
-CP1 walking skeleton is live at **<https://tablemates-zeta.vercel.app/>**: landing page, database-backed `/healthz`, security headers, maintenance mode, and custom error pages. Login and the product loop are not implemented yet. The owner gate remains open for the phone check and remaining usage evidence. Every person, venue and payment in the planned demo is fictional.
+The **CP4 core loop is live** at **<https://tablemates-zeta.vercel.app/>**: private demo sandboxes, seating and queue explanations, credit confirmation, simulated checkout/refunds, reveal, check-in, private picks, mutual results, messages and unmatch. Every person, venue and payment is fictional. The CP4 owner gate is open for the timed phone walkthrough. Safety/moderation controls and the remaining public pages are CP5/CP6 work; they are not claimed complete.
 
-The local checkout now includes CP3: isolated demo login, persona switching, seeded requests, the sandbox clock, reset/delete, expiry, seating/queue explanations, credit confirmation and simulated checkout/refunds. The owner approved continuing after the phone check; Neon dashboard evidence remains outstanding. Reveal, check-in, picks and messaging are CP4 work. CP2/CP3 have not yet been pushed/deployed.
+The owner approved CP1 continuation after a phone health/landing check. Neon dashboard usage evidence remains outstanding. The local automated suite and live guided browser observations are recorded in [ACCEPTANCE_LOG.md](docs/ACCEPTANCE_LOG.md).
 
 Published fictional demo credentials (each login creates a new private sandbox):
 
@@ -18,6 +18,18 @@ Published fictional demo credentials (each login creates a new private sandbox):
 | moderator.demo | tablemates-moderator |
 
 The owner approved the decisions in `IMPLEMENTATION.md` §1. Implementation follows its checkpoints; see [decisions](docs/DECISIONS.md) and [journey notes](docs/JOURNEY_NOTES.md).
+
+## Core-loop walkthrough
+
+1. Open the live landing page and choose **Try as Priya**.
+2. Request the first (evening) table, then **Skip to: seating** and **Confirm with free credit**.
+3. **Skip to: reveal**, then **Meet your table** to see five tablemates and the fictional venue.
+4. **Skip to: table starts**. Enter the displayed demo host code **4821** and choose **Check in**.
+5. **Skip to: table ends (picks open)**, open **Make private picks**, choose **See again: Arjun**, and **Save private picks**.
+6. **Skip to: results**. Open **Message Arjun**, enter fictional text, and send it.
+7. Switch to **Vikram** to see queue position **#2** and its explanation.
+
+For a choice not returned, use **Meera** in a fresh sandbox. The approved script has Kabir pick Priya, so picking Kabir is mutual; the contradictory older acceptance example is documented in DECISIONS.md. The scripted opener is labelled and shares the message-rate budget.
 
 ## Run locally (Windows PowerShell)
 
@@ -67,7 +79,7 @@ Their transitive dependencies are installed by pip. No UI kit, external fonts, C
 
 ## AI use and limitations
 
-OpenAI Codex generated the CP1 code from the owner's approved plan, ran local checks, and performed the authorized deployment and live checks. Owner review and phone acceptance are pending. The foundation source documents were removed before the first push at the owner's request; the remaining planning documents are preserved. The owner's final disclosure and submission answers remain theirs to write.
+OpenAI Codex generated the checkpoint code from the owner's approved plan, ran local checks, and performed the authorized deployment and live checks. The timed CP4 phone acceptance is pending. The foundation source documents were removed before the first push at the owner's request; the remaining planning documents are preserved. The owner's final disclosure and submission answers remain theirs to write.
 
 This checkpoint is a foundation, not the completed demo. The local suite uses SQLite; production migrations and Postgres connectivity have passed. See [the acceptance log](docs/ACCEPTANCE_LOG.md) for measured timings and the limits of free-tier usage reporting. The phone check, Neon dashboard figures, and later CP7 cold-start/wipe evidence remain separate requirements. Final business, safety, code-tour and evaluator documentation is scheduled in the plan.
 

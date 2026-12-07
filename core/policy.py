@@ -50,3 +50,18 @@ SEATING_REASONS = {
     "NOT_REQUESTED": "You haven't requested this table.",
     "UNDETERMINED_SEARCH_LIMIT": "We couldn't finish finding a table within this demo's search limit. A seat is not guaranteed.",
 }
+AGE_BAND_YEARS = 3
+CONVERSATION_PROMPTS = (
+    "What's a small thing you're looking forward to?",
+    "Which book, film or song have you enjoyed lately?",
+    "What would your ideal unhurried Sunday look like?",
+    "What's a hobby you'd like to try?",
+    "What food could you happily talk about for ten minutes?",
+    "What's a skill you're learning, however slowly?",
+    "Which everyday place makes you feel at home?",
+    "What's a good recommendation a friend gave you?",
+    "What was the last thing that made you laugh?",
+    "What's a small tradition you enjoy?",
+    "What kind of day leaves you feeling recharged?",
+    "What's a question you wish people asked more often?",
+)

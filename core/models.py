@@ -180,3 +180,47 @@ class PriorPair(models.Model):
             models.UniqueConstraint(fields=["member_a", "member_b", "event"], name="one_prior_pair_per_event"),
             models.CheckConstraint(condition=models.Q(member_a__lt=models.F("member_b")), name="prior_pair_ordered"),
         ]
+
+
+class Pick(models.Model):
+    sandbox = models.ForeignKey(Sandbox, on_delete=models.CASCADE)
+    event = models.ForeignKey(Event, on_delete=models.CASCADE)
+    picker = models.ForeignKey(Member, on_delete=models.CASCADE, related_name="picks_made")
+    picked = models.ForeignKey(Member, on_delete=models.CASCADE, related_name="picks_received")
+    created_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["event", "picker", "picked"], name="one_pick_per_pair_event"),
+            models.CheckConstraint(condition=~models.Q(picker=models.F("picked")), name="cannot_pick_self"),
+        ]
+
+
+class Match(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    sandbox = models.ForeignKey(Sandbox, on_delete=models.CASCADE)
+    event = models.ForeignKey(Event, on_delete=models.CASCADE)
+    member_a = models.ForeignKey(Member, on_delete=models.CASCADE, related_name="matches_a")
+    member_b = models.ForeignKey(Member, on_delete=models.CASCADE, related_name="matches_b")
+    created_at = models.DateTimeField()
+    ended_at = models.DateTimeField(null=True, blank=True)
+    ended_reason = models.CharField(max_length=24, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["member_a", "member_b"], name="one_match_per_pair_ever"),
+            models.CheckConstraint(condition=models.Q(member_a__lt=models.F("member_b")), name="match_pair_ordered"),
+        ]
+
+
+class Message(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    sandbox = models.ForeignKey(Sandbox, on_delete=models.CASCADE)
+    match = models.ForeignKey(Match, on_delete=models.CASCADE)
+    sender = models.ForeignKey(Member, on_delete=models.CASCADE)
+    body = models.TextField(max_length=policy.MESSAGE_MAX_CHARS)
+    created_at = models.DateTimeField()
+    hidden = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["created_at", "id"]
