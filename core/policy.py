@@ -51,6 +51,9 @@ SEATING_REASONS = {
     "UNDETERMINED_SEARCH_LIMIT": "We couldn't finish finding a table within this demo's search limit. A seat is not guaranteed.",
 }
 AGE_BAND_YEARS = 3
+REPORT_NOTE_MAX_CHARS = 500
+APPEAL_MAX_CHARS = 500
+SAFETY_REVIEW_COPY = "A person reviews every report (target at launch: within 24 hours). In this demo, the moderator persona plays that role."
 CONVERSATION_PROMPTS = (
     "What's a small thing you're looking forward to?",
     "Which book, film or song have you enjoyed lately?",

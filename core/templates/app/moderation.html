@@ -1,0 +1,9 @@
+{% extends 'app/base.html' %}
+{% block title %}Moderation · Tablemates{% endblock %}
+{% block app_content %}<h1 class="app-title">Moderation queue.</h1><p>Only reports from this private sandbox appear here. High severity comes first, then oldest first.</p>
+{% for report in reports %}<article class="table-card"><h2>{{ report.get_category_display }}</h2><p>{{ report.reporter.first_name }} reported {{ report.subject.first_name }} · {{ report.severity }} severity · {{ report.status }}</p><p>{{ report.created_at|date:'j M, H:i' }} IST · {{ report.context }}</p>
+{% if report.context == 'message' and report.message %}<blockquote>{{ report.message.body }}</blockquote>{% elif report.context == 'line' %}<blockquote>{{ report.subject.line }}</blockquote>{% else %}<p>Conduct at a shared table.</p>{% endif %}
+{% if report.note %}<p>Note: {{ report.note }}</p>{% endif %}{% if report.appeal_text %}<p><strong>Appeal:</strong> {{ report.appeal_text }}</p>{% endif %}
+<div class="actions"><form method="post" action="{% url 'moderation-decision' report.pk 'uphold' %}">{% csrf_token %}<button type="submit">Uphold</button></form><form method="post" action="{% url 'moderation-decision' report.pk 'lift' %}">{% csrf_token %}<button class="secondary" type="submit">Lift</button></form><form method="post" action="{% url 'moderation-decision' report.pk 'dismiss' %}">{% csrf_token %}<button class="secondary" type="submit">Dismiss</button></form></div></article>{% empty %}<p>No reports in this sandbox.</p>{% endfor %}
+<section class="table-card"><h2>Audit log</h2><ul>{% for entry in audit %}<li>{{ entry.created_at|date:'j M, H:i' }} IST · {{ entry.actor.first_name }} · {{ entry.action }} · {{ entry.target_type }} {{ entry.target_id }}</li>{% empty %}<li>No moderator actions yet.</li>{% endfor %}</ul></section>
+{% endblock %}

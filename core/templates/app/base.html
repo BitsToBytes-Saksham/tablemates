@@ -7,7 +7,10 @@
     {% for persona in personas %}<form method="post" action="{% url 'switch-persona' persona.key %}">{% csrf_token %}<button class="secondary" type="submit" {% if persona.selected %}aria-current="true"{% endif %}>{{ persona.name }}</button></form>{% endfor %}
     <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="text-button" type="submit">Log out</button></form>
   </nav>
+  {% if member.kind == 'moderator' %}<p><a class="button" href="{% url 'moderation' %}">Open moderation queue</a></p>{% endif %}
 </section>
+{% if appeal_saved %}<p role="status">Your appeal was saved for the moderator.</p>{% endif %}
+{% if member.restricted %}<section class="notice"><h2>Your account is restricted while a person reviews a report.</h2><p>You can appeal. Please use fictional information only.</p><form method="post" action="{% url 'appeal' %}">{% csrf_token %}<label for="appeal-text">Your appeal</label><textarea id="appeal-text" name="appeal" maxlength="{{ appeal_max_chars }}" rows="3" required></textarea><button type="submit">Send appeal</button></form></section>{% endif %}
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <div class="app-grid">
   <section>{% block app_content %}{% endblock %}</section>

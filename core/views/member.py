@@ -22,7 +22,7 @@ def home_context(request, error=""):
         other = messaging.counterpart(match, request.member)
         active = match.ended_at is None and other.pk not in blocked
         connections.append({"id": match.pk, "event_id": match.event_id, "active": active,
-                            "name": other.first_name if active else ""})
+                            "name": other.first_name if active else "", "key": other.key if active else ""})
     bookings = {}
     for booking in Booking.objects.filter(sandbox=request.sandbox, member=request.member).order_by("-created_at", "-pk"):
         booking.state_label = booking.get_state_display().replace("_", " ").capitalize()
@@ -50,6 +50,7 @@ def home_context(request, error=""):
             "next_milestone": clock.next_milestone(request.sandbox), "personas": personas,
             "cards": cards, "error": error, "payments": payments, "connections": connections,
             "host_code": policy.HOST_CODE_DEMO,
+            "appeal_max_chars": policy.APPEAL_MAX_CHARS,
             "ledger": CreditLedger.objects.filter(sandbox=request.sandbox, member=request.member).select_related("booking__event").order_by("-created_at"),
             "venue_cancel_event": Event.objects.filter(sandbox=request.sandbox, status="scheduled", starts_at__gt=current).first()}
 

@@ -3,4 +3,5 @@
   <p>Age band {{ profile.age_band }} · {{ profile.intent }}</p>
   {% if profile.line %}<p>{{ profile.line }}</p>{% endif %}
   <p class="muted">Verified cohort member (simulated){% if profile.synthetic %} · Synthetic{% endif %}</p>
+  {% if safety_actions %}<div class="actions"><form method="post" action="{% url 'block' profile.key %}">{% csrf_token %}<button class="secondary" type="submit">Block {{ profile.first_name }}</button></form><a href="{% url 'report' %}?subject={{ profile.key }}&amp;context=line">Report {{ profile.first_name }}</a></div>{% endif %}
 </div>

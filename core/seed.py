@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 from django.utils import timezone
 
 from core import policy
-from core.models import Event, Member, SeatRequest
+from core.models import Block, Event, Member, Report, SeatRequest
 
 PERSONAS = {"priya": "Priya", "arjun": "Arjun", "vikram": "Vikram", "moderator": "Moderator"}
 # key, gender, seeks, age, accepted minimum/maximum, wait at E1 seating, profile line
@@ -80,3 +80,7 @@ def seed(sandbox):
             requests.append(SeatRequest(sandbox=sandbox, event=event, member=member,
                                         created_at=max(sandbox.now(), member.joined_at)))
     SeatRequest.objects.bulk_create(requests)
+    Report.objects.create(sandbox=sandbox, reporter=by_key["meera"], subject=by_key["farhan"],
+                          category="spam", severity="normal", context="line", created_at=sandbox.now(),
+                          note="Seeded fictional report for moderator practice.")
+    Block.objects.create(sandbox=sandbox, blocker=by_key["meera"], blocked=by_key["farhan"], created_at=sandbox.now())

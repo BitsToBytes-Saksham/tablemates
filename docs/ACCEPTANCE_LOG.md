@@ -131,3 +131,12 @@ The batched retry ran 16:34:15.003–16:35:47.249 IST, 92.246 s. It checked the 
 Earlier interrupted runs and browser focus/continuation timeouts are not counted as timed passes. An earlier focused CP4 test command was blocked by the approval service's usage limit; on resumption, all 30 focused tests passed. Adding skip warnings initially required two old expiry tests to explicitly confirm the warning; the original expiry/refill assertions were retained and passed in the full suite.
 
 The owner must run the README core-loop walkthrough on their phone with a stopwatch and report the elapsed time and browser, then reply continue. Neon dashboard usage remains unverified from CP1. CP4 is deployed but its owner gate is not represented as complete.
+
+Owner update: the owner subsequently reported the flow working smoothly and explicitly requested continuation. CP4 gate approval is recorded; no exact phone stopwatch time or browser was supplied.
+
+## CP5 — local checks passed
+
+- Full suite: 117 tests passed in 98.785 seconds, including the unchanged seating/property/concurrency checks.
+- Local migration core.0004 added reports and audit logs; production remains CP4 until the later deployment step.
+- Browser manual check: Priya reported Arjun for impersonation at the revealed table; Arjun's restriction banner appeared immediately. His fictional appeal appeared in the moderator queue. Lift changed the report to lifted, wrote a Neha/lift audit entry, and removed the restriction banner. Checked in the in-app browser on local port 8003, 7 December 2026 around 22:42–22:44 IST.
+- Coverage includes safety credit restoration exactly once, normal-report count behavior, report limits, existing-request exclusion, message blocking/hiding, appeals, multiple active cases, role/sandbox boundaries and CSRF.

@@ -3,10 +3,10 @@
 {% block app_content %}
 {% if connection_open %}
   <h1 class="app-title">It's mutual with {{ partner.first_name }}.</h1>
-  {% include 'app/profile.html' with profile=partner %}
+  {% include 'app/profile.html' with profile=partner safety_actions=True %}
   <p><a href="{% url 'conversation' match.pk %}">Refresh messages</a></p>
   <section class="messages" aria-label="Conversation messages">
-  {% for message in thread_messages %}<article class="message"><p><strong>{% if message.sender_id == member.pk %}You{% else %}{{ partner.first_name }}{% endif %}</strong> · {{ message.created_at|date:'j M, H:i' }} IST</p><p class="message-body">{{ message.body }}</p></article>{% empty %}<p>No messages yet. Say hello when you're ready.</p>{% endfor %}
+  {% for message in thread_messages %}<article class="message"><p><strong>{% if message.sender_id == member.pk %}You{% else %}{{ partner.first_name }}{% endif %}</strong> · {{ message.created_at|date:'j M, H:i' }} IST</p><p class="message-body">{{ message.body }}</p>{% if message.sender_id != member.pk %}<a href="{% url 'report' %}?subject={{ partner.key }}&amp;context=message&amp;message={{ message.pk }}">Report this message</a>{% endif %}</article>{% empty %}<p>No messages yet. Say hello when you're ready.</p>{% endfor %}
   </section>
   {% if member.restricted %}<p>Your account is under review. Messaging is paused.</p>{% else %}
   <form method="post" action="{% url 'conversation' match.pk %}">{% csrf_token %}<label for="message-body">Your message (up to {{ max_chars }} characters)</label><textarea id="message-body" name="body" rows="4" maxlength="{{ max_chars }}" required></textarea><button type="submit">Send message</button></form>

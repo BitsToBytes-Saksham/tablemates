@@ -1,6 +1,6 @@
 from django.urls import path
 
-from core.views import demo, member, public
+from core.views import demo, member, moderation, public
 
 urlpatterns = [
     path("", public.home, name="home"),
@@ -23,6 +23,11 @@ urlpatterns = [
     path("app/events/<uuid:event_id>/picks", member.picks, name="picks"),
     path("app/matches/<uuid:match_id>", member.conversation, name="conversation"),
     path("app/matches/<uuid:match_id>/unmatch", member.unmatch, name="unmatch"),
+    path("app/members/<slug:key>/block", moderation.block, name="block"),
+    path("app/report", moderation.report, name="report"),
+    path("app/appeal", moderation.appeal, name="appeal"),
+    path("app/moderation", moderation.queue, name="moderation"),
+    path("app/moderation/<uuid:report_id>/<slug:action>", moderation.decision, name="moderation-decision"),
 ]
 
 handler404 = "core.views.public.not_found"

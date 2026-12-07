@@ -1,0 +1,7 @@
+{% extends 'app/base.html' %}
+{% block title %}Report a concern · Tablemates{% endblock %}
+{% block app_content %}<h1 class="app-title">Report a concern.</h1>
+<p>{{ review_copy }}</p>
+{% if report_saved %}<p role="status">Your report was received. This person is now blocked from contacting you.</p><p><a href="{% url 'app-home' %}">Back to your tables</a></p>
+{% else %}<p>Reporting also blocks this tablemate. A high-severity report immediately restricts the subject pending human review. Ordinary reports are queued; a count alone never restricts anyone.</p><form method="post" action="{% url 'report' %}">{% csrf_token %}{{ form.as_p }}<button type="submit">Submit report and block</button></form>{% endif %}
+{% endblock %}

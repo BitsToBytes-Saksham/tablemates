@@ -224,3 +224,32 @@ class Message(models.Model):
 
     class Meta:
         ordering = ["created_at", "id"]
+
+
+class Report(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    sandbox = models.ForeignKey(Sandbox, on_delete=models.CASCADE)
+    reporter = models.ForeignKey(Member, on_delete=models.CASCADE, related_name="reports_made")
+    subject = models.ForeignKey(Member, on_delete=models.CASCADE, related_name="reports_received")
+    category = models.CharField(max_length=20, choices=list(policy.REPORT_CATEGORIES.items()))
+    severity = models.CharField(max_length=6, choices=[("high", "high"), ("normal", "normal")])
+    context = models.CharField(max_length=8, choices=[(v, v) for v in ("line", "message", "conduct")])
+    message = models.ForeignKey(Message, on_delete=models.SET_NULL, null=True, blank=True)
+    note = models.TextField(max_length=policy.REPORT_NOTE_MAX_CHARS, blank=True)
+    status = models.CharField(max_length=10, default="open", choices=[(v, v) for v in ("open", "upheld", "lifted", "dismissed")])
+    created_at = models.DateTimeField()
+    appeal_text = models.TextField(max_length=policy.APPEAL_MAX_CHARS, blank=True)
+    appealed_at = models.DateTimeField(null=True, blank=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=~models.Q(reporter=models.F("subject")), name="cannot_report_self")]
+
+
+class AuditLog(models.Model):
+    sandbox = models.ForeignKey(Sandbox, on_delete=models.CASCADE)
+    actor = models.ForeignKey(Member, on_delete=models.CASCADE)
+    action = models.CharField(max_length=24)
+    target_type = models.CharField(max_length=24)
+    target_id = models.UUIDField()
+    created_at = models.DateTimeField()

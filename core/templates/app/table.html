@@ -10,9 +10,9 @@
   {% if can_pick %}<p><a class="button" href="{% url 'picks' event.pk %}">Make private picks</a></p>{% endif %}
 </section>
 <section aria-labelledby="tablemates-title"><h2 id="tablemates-title">{{ profiles|length }} tablemates</h2>
-  {% for profile in profiles %}{% include 'app/profile.html' %}{% endfor %}
+  {% for profile in profiles %}{% include 'app/profile.html' with safety_actions=True %}{% endfor %}
 </section>
-<section class="table-card"><h2>Meet safely</h2><ul><li>Meet only at the venue.</li><li>Tell a friend where you'll be.</li><li>Leave whenever you like.</li><li>Emergency: call {{ emergency_number }}.</li></ul></section>
+<section class="table-card"><h2>Meet safely</h2><ul><li>Meet only at the venue.</li><li>Tell a friend where you'll be.</li><li>Leave whenever you like.</li><li>Emergency: call {{ emergency_number }}.</li><li>You can block or report anyone from here.</li></ul></section>
 <section class="table-card"><h2>Conversation cards</h2><ul>{% for prompt in prompts %}<li>{{ prompt }}</li>{% endfor %}</ul></section>
 <p><a href="{% url 'app-home' %}">Back to your tables</a></p>
 {% endblock %}
