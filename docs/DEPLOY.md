@@ -63,7 +63,7 @@ Generated SECRET_KEY locally from 64 cryptographically random bytes encoded as B
 | ALLOWED_HOSTS | tablemates-zeta.vercel.app |
 | CSRF_TRUSTED_ORIGINS | https://tablemates-zeta.vercel.app |
 | MAINTENANCE_MODE | 0 |
-| VERSION | CP1 |
+| VERSION | CP7 |
 
 The hostname was read from the project's domains API, not guessed. Vercel supplies VERCEL=1. No preview/development variables were configured. Per-deployment hostnames are intentionally not allowed Django hosts; use the canonical production domain.
 
@@ -112,7 +112,7 @@ curl.exe --silent --show-error --output NUL --write-out 'status=%{http_code} red
 curl.exe --fail --silent --show-error --output NUL --write-out 'css=%{http_code}\n' https://tablemates-zeta.vercel.app/static/core/app.css
 ~~~
 
-Expected: HTML 200; health ok=true, db=true, version=CP1; HTTP 308 to HTTPS; CSS 200. Health proves connectivity; completed migrations are recorded separately.
+Expected for the current build: HTML 200; health ok=true, db=true, version=CP7; HTTP 308 to HTTPS; CSS 200. Health proves connectivity; completed migrations are recorded separately.
 
 A new deployment may already be warm because Vercel requests it automatically. Check functionStartType in recent invocation metadata before calling a curl sample cold.
 
@@ -126,7 +126,7 @@ Recent runtime diagnostics use vercel logs --environment production --json, scop
 
 ### 8. Owner gate and failure rule
 
-Exact observations and failures are in [ACCEPTANCE_LOG.md](ACCEPTANCE_LOG.md). The owner checks / and /healthz on a phone, supplies remaining dashboard evidence, and replies **continue**. The deployed commit does not by itself close CP1. CP2 waits.
+Exact observations and failures are in [ACCEPTANCE_LOG.md](ACCEPTANCE_LOG.md). The owner approved CP1 and CP4 continuation. The current checkpoint is CP7: remaining E4 evidence must be supplied or explicitly resolved before CP8. A deployed commit does not itself close an owner gate.
 
 Record an operation's actual failure, try its obvious fix once, then stop if unresolved. A fallback requires recorded Vercel failure. Do not change providers because an approval or free-tier metric is unavailable.
 
@@ -147,3 +147,19 @@ Captured the direct Neon connection into memory, set only the management process
 Updated only the production VERSION variable through stdin, checked the dry-run upload list (81 permitted files; no environment files, virtualenv, local databases or collected staticfiles), then ran vercel deploy --prod --yes in the existing scope. Deployment dpl_3WZAfs7iSui5pcujCGSRMSsULr5K reached READY and was assigned to the canonical domain. No fallback, upgrade or production data reset was used.
 
 Public landing, CSS and /healthz passed; health returned ok=true, db=true, version=CP4. The complete live core loop was exercised in a fresh private sandbox. See the acceptance log for exact timings and the still-pending owner phone run. The Git push after this checkpoint uses the same already-migrated schema.
+
+## CP7 deployment update — 8 December 2026
+
+Applied additive migration `core.0004_auditlog_report` using the direct Neon connection held only in the management process. The cache table was retained. `check --deploy` reported only the existing W005/W021 warnings. Production signing credentials were unchanged; temporary management configuration was restored/cleared in `finally`.
+
+Updated production VERSION to CP7 through stdin. `.vercelignore` still mirrors `.gitignore`; `vercel deploy --prod --dry --json` contained 100 permitted files. Deployed with the same `vercel deploy --prod --yes --scope bitstobytes-sakshams-projects` command. Deployment `dpl_7U1h3ygDWhCSSZyKP328qCtGrSJS` reached READY on the Hobby basic build machine and the canonical domain. Only production was deployed.
+
+Run `demo_selfcheck` using the same process-only direct-connection procedure as migrations. It creates and removes its own temporary fictional sandbox; it does not flush, reset or purge other worlds. The first production check failed at the second-table payment/restore stage with `OperationalError`; its cleanup temporarily waited on an idle transaction, which cleared. The single retry uses a fresh connection with process-only `PGOPTIONS='-c statement_timeout=60000 -c idle_in_transaction_session_timeout=60000'`. This bounds individual statement/idle waits without changing production runtime configuration. See the acceptance log for the retry result.
+
+### Recovery drill under the owner's no-reset guardrail
+
+Never execute the original plan's production `flush` instruction. The performed drill used a newly created temporary directory and explicitly asserted the database engine was SQLite and its path was that directory's `disposable.sqlite3` before running any destructive command. It migrated that empty database, created its cache and a fictional world, flushed only that disposable database, then verified `/healthz`, a fresh login and `demo_selfcheck`. All passed; the temporary file was removed after closing its connection. The working development database and Neon production database were untouched by this drill. It proves local rebuild/seed behavior, not production wipe recovery.
+
+### Evidence still needed at the CP7 owner gate
+
+The three fresh public HTTP guide runs, curl checks, cold-function classification and exact Vercel usage snapshots are in the acceptance log. HTTP automation does not replace phone usability timing. Neon consumption-history API is unavailable on Free; the owner must read compute/storage in its dashboard. No paid monitoring was enabled. The separate Neon test-branch suite remains not run under the production-only guardrail. E4 is incomplete; do not mark it verified or start CP8 silently.

@@ -4,9 +4,9 @@ Tablemates is a dating product for early-career professionals that replaces swip
 
 ## Build status
 
-The **CP4 core loop is live** at **<https://tablemates-zeta.vercel.app/>**: private demo sandboxes, seating and queue explanations, credit confirmation, simulated checkout/refunds, reveal, check-in, private picks, mutual results, messages and unmatch. Every person, venue and payment is fictional. The CP4 owner gate is open for the timed phone walkthrough. Safety/moderation controls and the remaining public pages are CP5/CP6 work; they are not claimed complete.
+The **CP7 build is live** at **<https://tablemates-zeta.vercel.app/>**: private demo sandboxes, seating and queue explanations, credit confirmation, simulated checkout/refunds, reveal, check-in, private picks, mutual results, messages/unmatch, safety reports, appeals and moderation. Public information pages and keyboard/mobile checks are complete. Every person, venue and payment is fictional. CP7's E4 evidence and owner gate remain open; this is not a submission or code-freeze claim.
 
-The owner approved CP1 continuation after a phone health/landing check. Neon dashboard usage evidence remains outstanding. The local automated suite and live guided browser observations are recorded in [ACCEPTANCE_LOG.md](docs/ACCEPTANCE_LOG.md).
+The owner approved the earlier phone checks and extended the deadline on 8 December, without specifying a replacement date. Neon dashboard usage evidence remains outstanding. Tests and live observations are recorded in [ACCEPTANCE_LOG.md](docs/ACCEPTANCE_LOG.md). The repository remains private until CP9.
 
 Published fictional demo credentials (each login creates a new private sandbox):
 

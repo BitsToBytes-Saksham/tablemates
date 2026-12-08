@@ -1,6 +1,6 @@
 # IMPLEMENTATION.md: Tablemates (working name)
 
-**Build plan for the eLitmus "Reinvent the Dating App" submission. Build window: Sat 6 Dec and Sun 7 Dec 2026. Submit by Sun 7 Dec, 19:00 IST (hard stop 23:00).**
+**Build plan for the eLitmus "Reinvent the Dating App" submission. Original build window: 6–7 Dec 2026. On 8 Dec the owner extended the deadline and authorized continued GitHub commits; no replacement deadline was specified.**
 
 This file is the single instruction set for the coding agent (Codex) and the owner (Saksham). It turns the approved product foundation into a working, deployed product in ten checkpoints. Everything Codex needs is in this file. The documents in `docs/foundation/` explain why, and should be opened only to settle a question this file does not answer.
 
@@ -48,7 +48,7 @@ The owner records these on 6 Dec 2026. Handing this file to Codex confirms them.
 **Preserved decisions (do not change):**
 
 - The owner is Saksham.
-- The deadline is 7 Dec 2026.
+- The original 7 Dec 2026 deadline was extended by the owner on 8 Dec; a new date has not been specified.
 - There are no user interviews before submission.
 - No money is spent: free tools and hosting only.
 

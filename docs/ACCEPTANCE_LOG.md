@@ -149,3 +149,45 @@ Owner update: the owner subsequently reported the flow working smoothly and expl
 - Keyboard-only guide passed on 8 December 2026: Tab navigation, Enter activation, Space checkbox selection and typed text completed fresh Priya entry → request → credit → reveal → check-in → private Arjun pick → mutual result → visible message. No mouse or programmatic focus jump was used during the flow. Temporary viewport overrides were reset afterwards.
 - Full pre-commit suite: 121 tests passed in 44.906 s.
 - The original 7 December submission deadline has passed. No submission confirmation was supplied or generated.
+
+Owner update on 8 December: the deadline was extended and continued GitHub commits requested. No replacement deadline or submission confirmation was provided.
+
+## CP7 — deployed; E4 evidence incomplete
+
+8 December 2026. Canonical URL: <https://tablemates-zeta.vercel.app/>. CP8 has not started.
+
+| Check | Actual result |
+|---|---|
+| Full local suite | PASS — 125 tests in 110.080 s; no system-check issues. Retained 300 seating-oracle pools, 9,000 booking operations and the 30-thread race yielding exactly six holds |
+| Migration consistency | PASS — no changes detected |
+| New hardening tests | PASS — four tests covering self-check cleanup, preservation of unrelated expired sandboxes, and omission of sensitive request/exception values from logs |
+| Local service self-check | PASS — temporary sandbox removed |
+| Direct production migration | PASS — additive core.0004 report/audit tables applied; cache table retained; no reset/flush |
+| Production deployment check | W005/W021 only, as previously documented; process-only connection and temporary management key cleared |
+| Production service self-check, first attempt | FAIL — `CommandError: FAIL at second table payment and restore: OperationalError`. Cleanup temporarily waited on a transaction lock held by an idle-in-transaction session; both sessions subsequently cleared. Root cause was not established |
+| Single permitted self-check retry | PASS in 48.484 s with a fresh direct connection and 60-second statement/idle-transaction timeouts; temporary sandbox removed. Runtime database configuration unchanged |
+| Upload/deploy | PASS — 100 permitted files, exclusions checked; deployment dpl_7U1h3ygDWhCSSZyKP328qCtGrSJS READY on Hobby, production only |
+| Health/static/redirect | PASS — health 200 with ok=true, db=true, version=CP7; CSS 200; HTTP 308 to canonical HTTPS |
+| Headers | PASS — CSP with self-only assets/scripts/forms and frame-ancestors none; HSTS max-age=3600; X-Frame-Options DENY; nosniff; Referrer-Policy same-origin; CSRF cookie Secure. Cookie value omitted from this record |
+| Public pages | PASS — how-it-works, safety, privacy, terms, about, guide and credits all returned 200 |
+| Three public HTTP guide runs | PASS — 12.610 s, 12.032 s, 11.559 s; each fresh Priya sandbox completed request, credit, five previews, host-code check-in, private Arjun pick, mutual result, visible sent message and Vikram #2 with queue explanation |
+| Disposable local recovery drill | PASS — new temporary SQLite database migrated/seeded/flushed; healthy database, fresh login and self-check passed afterwards; original local and production databases untouched |
+| Production wipe | NOT RUN — prohibited by owner's explicit no-flush/no-reset instruction; local recovery is not a substitute claim |
+| Full suite on separate Neon branch | NOT RUN — production-only guardrail; never run the test suite against production |
+| Neon compute/storage usage | NOT AVAILABLE from the Free consumption-history API; owner dashboard evidence remains pending. No estimate or upgrade |
+
+### Cold-start measurement
+
+At 2026-12-08 23:17:43 IST, the first recorded health request took **2.801886 s** (TTFB **2.800723 s**); warm health **0.604041 s** and warm landing **0.333284 s**, all 200. This was measured before deploying CP7, on CP4. Vercel's invocation API classifies that first health request as **cold**, in **sin1**, with function duration 1777 ms; the next health/landing requests are hot. A verified pre-request Neon idle state and continuously observed overnight inactivity window are not available in this record, so combined overnight function-plus-database resume remains unverified.
+
+### Usage around three guide runs
+
+These are exact **team-wide rolling-30-day** Vercel Hobby snapshots, not isolated incremental cost or project usage. The interval also includes deployment/smoke work; billing reporting is delayed. Do not attribute the difference solely to the guide runs.
+
+| Metric | Before: 23:22:34 IST | After: 23:28:50 IST | Included allowance reported |
+|---|---:|---:|---:|
+| Function invocations | 479 | 520 | 1,000,000 |
+| Active CPU, hours | 0.010655555555555555 | 0.011083333333333334 | 4 |
+| CDN requests | 1546 | 1632 | 1,000,000 |
+
+The public guide checks used Python's standard-library HTTP client with ordinary cookies and CSRF tokens kept in memory, without authentication bypass. Their machine timings are not human/phone usability measurements. Earlier browser and keyboard observations remain separately recorded. No production database reset, paid feature, new environment or fallback was used. E4 and the CP7 owner gate remain open; the commit title must not claim E4 verified.

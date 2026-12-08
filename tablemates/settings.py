@@ -111,3 +111,13 @@ SECURE_HSTS_PRELOAD = False
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
 SECURE_REFERRER_POLICY = "same-origin"
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"private": {"()": "core.logging.PrivacyFormatter"}},
+    "handlers": {"private": {"class": "logging.StreamHandler", "formatter": "private"}},
+    "loggers": {
+        "django.request": {"handlers": ["private"], "level": "ERROR", "propagate": False},
+        "django.security": {"handlers": ["private"], "level": "WARNING", "propagate": False},
+    },
+}

@@ -35,11 +35,12 @@ def purge_idle():
 
 
 @transaction.atomic
-def create_sandbox(persona):
-    """Seed a fresh private world for a validated public persona."""
+def create_sandbox(persona, purge=True):
+    """Seed a private world; internal self-checks may suppress unrelated idle cleanup."""
     if persona not in PERSONAS:
         raise Http404
-    purge_idle()
+    if purge:
+        purge_idle()
     sandbox = Sandbox.objects.create(lead_persona=persona)
     seed(sandbox)
     return sandbox
