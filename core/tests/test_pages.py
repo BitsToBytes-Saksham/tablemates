@@ -30,6 +30,46 @@ handler500 = "core.views.public.server_error"
 
 @override_settings(DEBUG=False, SECURE_SSL_REDIRECT=False, ALLOWED_HOSTS=["testserver"])
 class PageTests(TestCase):
+    def test_every_public_page_has_metadata_footer_and_no_external_assets(self):
+        for route in ("/", "/how-it-works", "/safety", "/privacy", "/terms", "/about", "/guide", "/credits", "/login"):
+            with self.subTest(route=route):
+                response = self.client.get(route)
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, 'lang="en"')
+                self.assertContains(response, 'name="description"')
+                self.assertContains(response, 'property="og:title"')
+                self.assertContains(response, 'property="og:description"')
+                self.assertNotContains(response, 'property="og:image"')
+                self.assertContains(response, "It is not an eLitmus service.")
+                self.assertContains(response, "All people, venues and payments in this demo are fictional.")
+                self.assertNotRegex(response.content.decode(), r'(?:src|href)="https?://[^\"]+\.(?:js|css|woff|png|jpg)')
+
+    def test_notice_precedes_entry_and_logins_are_not_collapsed(self):
+        response = self.client.get("/")
+        html = response.content.decode()
+        self.assertLess(html.index("This is a synthetic demo."), html.index('action="/demo/start/priya"'))
+        self.assertNotIn("<details", html)
+        for text in ("early-career professionals", "Bengaluru", "No swiping", "A fair, explained queue", "tablemates-moderator"):
+            self.assertIn(text, html)
+
+    def test_safety_and_privacy_copy_is_honest(self):
+        safety = self.client.get("/safety")
+        self.assertContains(safety, "112")
+        self.assertContains(safety, "target at launch: within 24 hours")
+        self.assertNotContains(safety, "24/7")
+        self.assertContains(safety, "A count of reports alone never restricts anyone.")
+        privacy = self.client.get("/privacy")
+        for text in ("Delete this sandbox", "Vercel", "Neon", "essential session and CSRF cookies", "physical cleanup may occur on a later visit"):
+            self.assertContains(privacy, text)
+
+    def test_guide_and_credits_cover_the_required_flow_and_inventory(self):
+        guide = self.client.get("/guide")
+        for text in ("Try as Priya", "Confirm with free credit", "4821", "See again: Arjun", "Meera", "Vikram"):
+            self.assertContains(guide, text)
+        credits = self.client.get("/credits")
+        for text in ("Django", "WhiteNoise", "dj-database-url", "psycopg", "OpenAI Codex", "Saksham"):
+            self.assertContains(credits, text)
+
     def test_landing_has_notice_and_working_demo_entry(self):
         response = self.client.get("/")
         self.assertContains(response, "Meet first.")

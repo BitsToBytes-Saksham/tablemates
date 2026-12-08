@@ -1,22 +1,21 @@
 {% extends 'base.html' %}
 {% block content %}
-<section class="hero" aria-labelledby="hero-title">
-  <p class="eyebrow">A small table. A different beginning.</p>
-  <h1 id="hero-title">Meet first.<br>Match only if you both want to.</h1>
-  <p class="intro">A seat at a small hosted table with five people from your world. Afterwards, privately say who you'd like to see again. Nothing is shown unless it's mutual.</p>
-</section>
-<aside class="notice" aria-labelledby="demo-title">
-  <h2 id="demo-title">A fictional world, just for trying it out.</h2>
-  <p>This is a synthetic demo. Everyone here, including the cafés and payments, is fictional. Each login opens your own private sandbox, deleted after 7 days without use. Please don't enter real personal information.</p>
-</aside>
-<section class="entry-panel" aria-labelledby="try-title">
-  <h2 id="try-title">Pull up a chair.</h2>
-  <p>Each demo login creates a fresh private world. Nothing you do changes anyone else's demo.</p>
-  <div class="actions">
-    <form method="post" action="{% url 'demo-start' 'priya' %}">{% csrf_token %}<button type="submit">Try as Priya</button></form>
-    <form method="post" action="{% url 'demo-start' 'vikram' %}">{% csrf_token %}<button class="secondary" type="submit">Try as Vikram</button></form>
-    <a class="button secondary" href="{% url 'login' %}">Choose a demo login</a>
-  </div>
-  {% include 'public/demo_logins.html' %}
-</section>
+<div class="landing-notice">{% include 'public/demo_notice.html' %}</div>
+<div class="landing-grid">
+  <section class="landing-hero" aria-labelledby="hero-title">
+    <p class="eyebrow">A small table. A different beginning.</p>
+    <h1 id="hero-title">Meet first.<br>Match only if you both want to.</h1>
+    <p class="intro">For early-career professionals in Bengaluru looking for serious dating, without endless profile browsing. A hosted café table of up to {{ seat_count }}, then a private choice about who you'd like to see again.</p>
+    <ul aria-label="What's different"><li>No swiping and no chat before you meet.</li><li>No contact afterwards unless you both chose each other.</li><li>A fair, explained queue that money can't jump.</li></ul>
+  </section>
+  <section class="demo-entry" aria-labelledby="try-title"><h2 id="try-title">Try your own private demo.</h2>
+    <div class="actions"><form method="post" action="{% url 'demo-start' 'priya' %}">{% csrf_token %}<button type="submit">Try as Priya</button></form><form method="post" action="{% url 'demo-start' 'vikram' %}">{% csrf_token %}<button class="secondary" type="submit">Try as Vikram</button></form></div>
+    <p><a href="{% url 'login' %}">Choose a demo login</a> · <a href="{% url 'guide' %}">Follow the short guide</a></p>
+    {% include 'public/demo_logins.html' %}
+  </section>
+</div>
+<section class="landing-section"><h2>From a seat to a mutual hello.</h2><ol class="step-list"><li>Request a table.</li><li>Confirm your offer.</li><li>Meet at the hosted café.</li><li>Choose privately afterwards.</li><li>Message only if it's mutual.</li></ol><a href="{% url 'how-it-works' %}">Read the timeline and queue rules</a></section>
+<section class="landing-section"><h2>A different starting point.</h2><ul><li>Profiles give little shared context.</li><li>A conversation can stall before anyone meets.</li><li>Unclear queues and paid visibility can make participation feel opaque.</li></ul><p>Stranger dinners already exist, including formats from Timeleft. This concept's narrower focus is private mutual follow-up and an explained queue.</p></section>
+<section class="landing-section"><h2>The first table is free.</h2><p>After that, a seat is ₹{{ seat_price|floatformat:0 }}. Food and drinks are separate. Everything in this demo is simulated; no money moves. Queue priority, visibility, picks, messaging and safety exceptions are never sold.</p><p>For adults {{ adult_age }}+ seeking serious dating. No photos, feeds or contact before a mutual choice.</p></section>
+<section class="landing-section"><h2>Boundaries come first.</h2><ul><li>Block or report from tablemate cards and conversations.</li><li>High-severity reports trigger interim restriction with an appeal.</li><li>{{ review_copy }}</li></ul><a href="{% url 'safety' %}">Visit the safety centre</a></section>
 {% endblock %}

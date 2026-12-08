@@ -29,6 +29,7 @@ urlpatterns = [
     path("app/moderation", moderation.queue, name="moderation"),
     path("app/moderation/<uuid:report_id>/<slug:action>", moderation.decision, name="moderation-decision"),
 ]
+urlpatterns += [path(slug, public.information, {"page_name": slug}, name=slug) for slug in public.PUBLIC_PAGES]
 
 handler404 = "core.views.public.not_found"
 handler500 = "core.views.public.server_error"

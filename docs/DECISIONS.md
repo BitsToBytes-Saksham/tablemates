@@ -61,3 +61,11 @@ The owner explicitly confirmed `IMPLEMENTATION.md` §1 as written on 6 December 
 - Normal reports never change restriction flags. Restriction grounds are an open high-severity report or an upheld decision, not a count. Lifting one case preserves another active ground. Every valid moderator decision writes an audit entry.
 - Reporting implies a block, hides ended-thread messages, voids pair picks and applies the post-reveal safety release. Lifting a restriction does not unblock or reopen a connection, nor unhide an ended thread. A high-severity report may leave no valid table after safety release; the existing refill/cancel rules then restore all confirmed seats.
 - The mandated Meera/Farhan normal report is a seeded fictional case and includes its implied block. Public report submissions still enforce relationship and message ownership. The report-rate limit is implemented with the feature rather than deferred to CP7.
+
+## CP6 build-time decisions
+
+- Keep the notice, audience/problem, difference and all four published credentials visible in the desktop landing layout; credentials are not collapsed behind details. The mobile layout stacks the same content within one viewport scroll. No external fonts, images, UI kit or JavaScript were added.
+- Public copy draws policy values through a shared context processor. Privacy distinguishes seven-day inactivity expiry from later physical cleanup during demo use. It does not promise an unconfigured background deletion schedule or launch-ready legal compliance.
+- Business figures and H1–H7 are explicitly untested planning assumptions from PRODUCT_THESIS.md §§10–12. The eLitmus channel remains hypothetical, and the source/AI disclosure describes observed work without inventing interviews or owner code reviews.
+- Report categories require an explicit selection instead of defaulting to a high-severity accusation. Native forms, visible focus styles, labelled controls, a skip link and minimum 44-pixel interactive targets support keyboard and touch use.
+- The original submission deadline passed while implementation remained in progress. No form submission or on-time completion is claimed. The owner's subsequent continue instruction authorizes ongoing implementation; the remaining checkpoint gates still apply.

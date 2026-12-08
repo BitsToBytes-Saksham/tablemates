@@ -140,3 +140,12 @@ Owner update: the owner subsequently reported the flow working smoothly and expl
 - Local migration core.0004 added reports and audit logs; production remains CP4 until the later deployment step.
 - Browser manual check: Priya reported Arjun for impersonation at the revealed table; Arjun's restriction banner appeared immediately. His fictional appeal appeared in the moderator queue. Lift changed the report to lifted, wrote a Neha/lift audit entry, and removed the restriction banner. Checked in the in-app browser on local port 8003, 7 December 2026 around 22:42–22:44 IST.
 - Coverage includes safety credit restoration exactly once, normal-report count behavior, report limits, existing-request exclusion, message blocking/hiding, appeals, multiple active cases, role/sandbox boundaries and CSRF.
+
+## CP6 — layout and keyboard checks
+
+- Focused public-page suite: 19 tests passed; every specified public route returned 200 with metadata/footer, correct demo copy and no external assets or inline scripts/styles.
+- Desktop viewport: exact 1366 × 768 verified through rendered DOM. Hero bottom ≈440 px, difference bottom ≈625 px, credentials bottom ≈575 px; all fit without scrolling. No page-level horizontal overflow.
+- Phone viewport: 390 × 844 emulation; credentials bottom ≈1290 px from the initial top, below two viewport heights. A single page scroll visibly showed all four credentials and entry buttons. No page-level horizontal overflow. This is an emulated viewport, not an additional physical-phone test.
+- Keyboard-only guide passed on 8 December 2026: Tab navigation, Enter activation, Space checkbox selection and typed text completed fresh Priya entry → request → credit → reveal → check-in → private Arjun pick → mutual result → visible message. No mouse or programmatic focus jump was used during the flow. Temporary viewport overrides were reset afterwards.
+- Full pre-commit suite: 121 tests passed in 44.906 s.
+- The original 7 December submission deadline has passed. No submission confirmation was supplied or generated.

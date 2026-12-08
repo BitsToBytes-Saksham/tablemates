@@ -4,14 +4,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Tablemates: meet first, then match only if you both want to. A synthetic dating demo.">
-  <title>{% block title %}Tablemates{% endblock %}</title>
+  <meta name="description" content="{{ meta_description|default:'Tablemates: meet first, then match only if you both want to. A synthetic dating demo.' }}">
+  <meta property="og:title" content="{{ page_title|default:'Tablemates — meet first, match mutually' }}">
+  <meta property="og:description" content="{{ meta_description|default:'Small hosted tables, private mutual choices and an explained queue. Everyone and every payment in this demo is fictional.' }}">
+  <meta property="og:type" content="website">
+  <title>{% block title %}{{ page_title|default:'Tablemates' }}{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'core/app.css' %}">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header"><a class="brand" href="{% url 'home' %}">Tablemates<span class="brand-dot" aria-hidden="true">.</span></a><span class="badge">Synthetic demo</span></header>
+  <header class="site-header"><a class="brand" href="{% url 'home' %}">Tablemates<span class="brand-dot" aria-hidden="true">.</span></a><nav class="public-nav" aria-label="Public pages"><a href="{% url 'how-it-works' %}">How it works</a><a href="{% url 'guide' %}">Demo guide</a><a href="{% url 'safety' %}">Safety</a></nav><span class="badge">Synthetic demo</span></header>
   <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
-  <footer>Fictional people. Fictional cafés. A real commitment to mutual choice.</footer>
+  <footer><nav class="public-nav" aria-label="Information"><a href="{% url 'about' %}">About</a><a href="{% url 'privacy' %}">Privacy</a><a href="{% url 'terms' %}">Terms</a><a href="{% url 'credits' %}">Credits</a><a href="https://github.com/BitsToBytes-Saksham/tablemates">Source repository</a></nav><p>Tablemates is a working name for a concept built for the eLitmus 'Reinvent the Dating App' assignment. It is not an eLitmus service. All people, venues and payments in this demo are fictional.</p></footer>
 </body>
 </html>
