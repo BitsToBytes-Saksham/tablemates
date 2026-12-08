@@ -4,9 +4,9 @@ Tablemates is a dating product for early-career professionals that replaces swip
 
 ## Build status
 
-The **CP7 build is live** at **<https://tablemates-zeta.vercel.app/>**: private demo sandboxes, seating and queue explanations, credit confirmation, simulated checkout/refunds, reveal, check-in, private picks, mutual results, messages/unmatch, safety reports, appeals and moderation. Public information pages and keyboard/mobile checks are complete. Every person, venue and payment is fictional. CP7's E4 evidence and owner gate remain open; this is not a submission or code-freeze claim.
+The **CP7 build is live** at **<https://tablemates-zeta.vercel.app/>**: private demo sandboxes, seating and queue explanations, credit confirmation, simulated checkout/refunds, reveal, check-in, private picks, mutual results, messages/unmatch, safety reports, appeals and moderation. Public information pages and keyboard/mobile checks are complete. Every person, venue and payment is fictional. **CP7 is closed with documented verification exceptions**, under the owner's 8 December delegation. Code freeze now applies: only fixes for failing acceptance criteria. CP8 acceptance work has not started; no submission is claimed.
 
-The owner approved the earlier phone checks and extended the deadline on 8 December, without specifying a replacement date. Neon dashboard usage evidence remains outstanding. Tests and live observations are recorded in [ACCEPTANCE_LOG.md](docs/ACCEPTANCE_LOG.md). The repository remains private until CP9.
+The owner approved the earlier phone checks and extended the deadline on 8 December, without specifying a replacement date. The incomplete full PostgreSQL run, combined overnight-resume measurement and Neon billing usage are accepted evidence gaps, not claimed passes. Tests, live observations and the closure rationale are recorded in [ACCEPTANCE_LOG.md](docs/ACCEPTANCE_LOG.md). The repository remains private until CP9.
 
 Published fictional demo credentials (each login creates a new private sandbox):
 

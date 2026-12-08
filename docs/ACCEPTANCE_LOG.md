@@ -152,7 +152,9 @@ Owner update: the owner subsequently reported the flow working smoothly and expl
 
 Owner update on 8 December: the deadline was extended and continued GitHub commits requested. No replacement deadline or submission confirmation was provided.
 
-## CP7 — deployed; E4 evidence incomplete
+## CP7 — closed with accepted verification exceptions
+
+**Current disposition:** the owner delegated the remaining decisions and requested CP7 closure on 8 December 2026. The historical attempts below remain unchanged as evidence. The final "CP7 closure" section governs current status; an accepted exception is not a verified pass.
 
 8 December 2026. Canonical URL: <https://tablemates-zeta.vercel.app/>. CP8 has not started.
 
@@ -191,3 +193,36 @@ These are exact **team-wide rolling-30-day** Vercel Hobby snapshots, not isolate
 | CDN requests | 1546 | 1632 | 1,000,000 |
 
 The public guide checks used Python's standard-library HTTP client with ordinary cookies and CSRF tokens kept in memory, without authentication bypass. Their machine timings are not human/phone usability measurements. Earlier browser and keyboard observations remain separately recorded. No production database reset, paid feature, new environment or fallback was used. E4 and the CP7 owner gate remain open; the commit title must not claim E4 verified.
+
+### CP7 follow-up — stopped after repeated network failure, 23:39 IST
+
+- Required pre-commit rerun passed: **125 tests in 70.812 s**. CP5, CP6 and CP7 were pushed to main, ending at **14601a6**. Vercel's Git deployment **dpl_GUpMQXz89RRKMtLFhiPU8t6kkZbC** reached READY for that exact commit.
+- GitHub verification unexpectedly reported `isPrivate=false`. The standing instruction is private until CP9, so private visibility was restored and verified (`isPrivate=true`, default branch main). The origin/time of the public setting is unknown.
+- The owner answered the isolated-branch question with "do whatever you feel is the best one". Recorded as authorization for the proposed temporary free test branch and cleanup; deployment environments remain production-only. This supersedes the earlier reason for leaving the branch suite unrun.
+- First branch creation failed with `ERROR: modifying the suspend interval is not permitted on this account`. Inventory confirmed no partial branch. One retry omitted that option and succeeded using the account default: schema-only branch **br-crimson-frost-bi2i92ig**, name **cp7-verification-20261208**, Singapore, fixed **0.25 CU**, with automatic expiry. No production records were copied and no paid feature enabled. [Neon documents schema-only branches and Free availability](https://neon.com/docs/guides/branching-schema-only).
+- The test connection host was explicitly checked against the new branch endpoint and against production before execution. All test-database migrations passed. Three booking route tests passed; the fourth had started when the run was deliberately stopped. The full PostgreSQL suite is **INCOMPLETE**, not a pass or an established application failure. The interrupted process reported exit -1 after 212.473 s.
+- A separate additional usage probe (distinct from the earlier successful three-run set) completed one guide in **14.639 s**, then failed in reveal/check-in with `URLError`. Its single fresh-client retry failed in picks/results with `URLError`, caused by `ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host`. No second retry was made. This is a client-observed connection reset; its root cause was not established.
+- Per the owner's failure rule, stopped further verification, terminated only the identified isolated test processes, and deleted the exact temporary branch. A fresh branch inventory confirmed **only original production main, br-old-morning-bi7phub6, remains**. No production flush/reset or database test run occurred.
+- Branch metadata exposed partial Neon counters before the additional probe: `logical_size=33021952`, `compute_time_seconds=1064`, `active_time_seconds=4212`, `data_transfer_bytes=795665`, API `updated_at=2026-12-08T18:05:13Z`. A completed three-run after snapshot was not obtained. These are raw branch counters, **not billing/metering**; [Neon's API documentation explicitly distinguishes them](https://api-docs.neon.tech/reference/getprojectbranch). Billing usage/dashboard evidence and combined overnight resume evidence remain pending.
+- These follow-up observations were saved locally after the stop condition; they have not yet been committed/pushed. No further deployment or checkpoint work was performed after cleanup.
+
+### CP7 closure — 8 December 2026
+
+Authority: the owner's explicit request to take the required decisions and close CP7. This resolves the earlier stop condition for closure work. No application code or tests were changed in this closure; the previous failures remain recorded above.
+
+| Acceptance item | Final disposition |
+|---|---|
+| Local tests and migration consistency | PASS — closing run: 125 tests in 113.180 s, no system-check issues, no missing migrations. All existing tests retained, including 300 seating pools, 9,000 booking operations and the 30-thread/six-hold race |
+| Production service self-check | PASS — the previously recorded fresh-connection retry passed in 48.484 s and removed only its temporary sandbox |
+| Current live deployment | PASS — health ok=true, db=true, version=CP7; landing and CSS 200; HTTP 308 to canonical HTTPS; CSP, HSTS, DENY, nosniff and same-origin referrer policy present |
+| Production core loop | PASS — three complete public HTTP guides; exact timings and scope above |
+| Fresh browser/phone | PASS for the previously recorded browser and owner phone observations; no new phone stopwatch result claimed |
+| Recovery drill / production wipe | ACCEPTED EXCEPTION — disposable local recovery passed; production wipe prohibited and unrun |
+| Full suite on isolated PostgreSQL | ACCEPTED EXCEPTION — three route tests passed before interruption; the full suite is incomplete. Production PostgreSQL self-check and HTTP guides passed, but do not replace every database-specific test case |
+| Combined overnight function/database resume | ACCEPTED EXCEPTION — cold function measured at 2.801886 s, plus separately recorded database-resume evidence; a combined overnight-idle measurement is unverified |
+| Vercel usage after three guides | RECORDED — exact account-wide rolling totals above; delayed reporting and other traffic prevent attributing the delta solely to the guides |
+| Neon billing usage / complete three-run delta | ACCEPTED EXCEPTION — raw branch counters recorded; Free billing API unavailable and completed before/after probe absent. No estimate or upgrade |
+| Free plans and Hobby terms | Retained existing Hobby/Free plans without purchase or paid features; owner previously confirmed personal/non-commercial terms fit this unpaid simulated assignment. No fallback host or expiry applies |
+| Temporary branch cleanup / repository | PASS — only original Neon main remains after verified cleanup; GitHub private and default branch main verified again at closure |
+
+**Decision:** CP7 closes with these explicit verification exceptions, not with a blanket claim that E4 was fully verified. Residual uncertainty is limited to the uncompleted PostgreSQL cases, exact combined cold-resume behavior and missing Neon consumption measurement. The original tests remain available for future verification. Code freeze applies from this closure; CP8 has not started.

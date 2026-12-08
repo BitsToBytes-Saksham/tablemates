@@ -126,7 +126,7 @@ Recent runtime diagnostics use vercel logs --environment production --json, scop
 
 ### 8. Owner gate and failure rule
 
-Exact observations and failures are in [ACCEPTANCE_LOG.md](ACCEPTANCE_LOG.md). The owner approved CP1 and CP4 continuation. The current checkpoint is CP7: remaining E4 evidence must be supplied or explicitly resolved before CP8. A deployed commit does not itself close an owner gate.
+Exact observations and failures are in [ACCEPTANCE_LOG.md](ACCEPTANCE_LOG.md). The owner approved CP1 and CP4 continuation and explicitly delegated CP7 closure on 8 December. CP7 closes with the documented evidence exceptions; CP8 awaits a separate continuation. A deployment alone does not close an owner gate.
 
 Record an operation's actual failure, try its obvious fix once, then stop if unresolved. A fallback requires recorded Vercel failure. Do not change providers because an approval or free-tier metric is unavailable.
 
@@ -163,3 +163,9 @@ Never execute the original plan's production `flush` instruction. The performed 
 ### Evidence still needed at the CP7 owner gate
 
 The three fresh public HTTP guide runs, curl checks, cold-function classification and exact Vercel usage snapshots are in the acceptance log. HTTP automation does not replace phone usability timing. Neon consumption-history API is unavailable on Free; the owner must read compute/storage in its dashboard. No paid monitoring was enabled. The separate Neon test-branch suite remains not run under the production-only guardrail. E4 is incomplete; do not mark it verified or start CP8 silently.
+
+Follow-up: the owner authorized the proposed temporary free test branch. Used `neonctl branches create --schema-only --cu 0.25 --expires-at <expiry> --no-secrets` with the explicit project/name/source identifiers. Do not pass `--suspend-timeout` on this Free account: it was rejected; the one retry without it succeeded. Obtain the direct test connection by the returned branch ID, check its hostname against that branch's endpoint, and keep it only in the process environment. `manage.py test --noinput --verbosity 2 --failfast` created `test_neondb` only there. The run was interrupted after a separate HTTP probe failed on its one permitted retry; it is not a full-suite pass. The exact temporary branch was deleted and its absence verified. Keep tests off the original production endpoint. See the acceptance log for identifiers, error text and pending evidence.
+
+### Final CP7 closure disposition
+
+The owner subsequently instructed the agent to decide and close CP7. The acceptance log now explicitly accepts the incomplete full PostgreSQL run, combined overnight-resume measurement, production wipe and Neon billing measurement as limited exceptions. The local recovery drill, passing local suite, production service self-check, successful public guides and current security/health checks support closure; missing evidence is not relabelled as passing. The temporary branch is gone, production was never reset, and the repository remains private. Code freeze applies, and CP8 requires a separate continuation. Earlier "pending" paragraphs describe the historical state before this decision.

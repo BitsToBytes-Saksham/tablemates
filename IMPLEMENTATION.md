@@ -697,6 +697,8 @@ Each checkpoint lists what to build, the evidence that it is finished ("Done whe
 
 ### CP7: Hardening, full suite, production deploy (E4 part 2) **OWNER GATE**
 
+**Closure decision, 8 December 2026:** the owner instructed the agent to take the required decisions and close CP7. Close using the passing local suite, production service self-check, live guide/header checks and disposable recovery drill, with the explicitly accepted evidence exceptions in `docs/ACCEPTANCE_LOG.md` under "CP7 closure". Those exceptions are not test passes: the interrupted full PostgreSQL suite, combined overnight-resume measurement and Neon billing usage remain unverified. Do not delete or weaken tests. The production no-flush/no-reset guardrail continues to override the original wipe instruction. CP7 closes with these exceptions; CP8 still requires a separate continuation.
+
 **Build:**
 
 - the message and report rate limits;
@@ -707,9 +709,9 @@ Each checkpoint lists what to build, the evidence that it is finished ("Done whe
 **Owner:**
 
 1. Deploy.
-2. Run `python manage.py demo_selfcheck` from your machine with the production `DATABASE_URL` loaded (from `.env.local`). It works through the services and cleans up after itself.
+2. Run `python manage.py demo_selfcheck` from your machine with the production direct `DATABASE_URL` held only in the process environment, then clear it. It works through the services and cleans up after itself. Do not store production credentials in `.env.local`.
 3. Check the headers with `curl -sI https://<host>/`.
-4. **Wipe drill.** Every record is disposable demo data. Run `python manage.py flush --noinput` against production, then open the site: `/healthz` returns ok, and a new login creates a fresh sandbox. This proves nothing depends on stored state.
+4. **Recovery drill (owner guardrail supersedes original production wipe).** Use a new disposable local database, migrate/seed it, flush only that verified temporary database, then verify health and a fresh login. Never flush or reset production. Record the limited scope; this does not prove production wipe recovery.
 5. Record E4 part 2: the overnight cold-start time (function start plus Neon resume), the wipe drill result, and Vercel's and Neon's usage after 3 full guide runs. Neither free plan expires.
 
 **Done when:**
@@ -717,11 +719,11 @@ Each checkpoint lists what to build, the evidence that it is finished ("Done whe
 1. The full suite passes locally.
 2. `demo_selfcheck` prints PASS on the server.
 3. The headers are present.
-4. E4 is complete in the acceptance log.
+4. Every E4 item has an actual result or an explicit accepted exception in the acceptance log, under the owner's 8 December CP7 closure delegation. Do not relabel incomplete measurements as passes.
 
 **Code freeze** after this checkpoint: only fixes for failing acceptance criteria.
 
-**Commit:** `CP7: hardened, deployed and E4 verified`.
+**Commit:** `CP7: close checkpoint with documented verification exceptions`.
 
 ### CP8: Acceptance run **OWNER GATE**
 
